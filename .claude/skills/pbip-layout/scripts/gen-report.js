@@ -14,7 +14,10 @@
 //   texts      { "<text in the template>": "new text" } – titles and text boxes
 //   title / subtitle / logo   top-left of the first page: title text, or a logo image (path to .png/.jpg)
 //   completeMonth  "Table[Column]" – a true/false column that is true for complete months (e.g.
-//              dim_date[is_complete_month]); the month KPI cards are filtered to it. Left out = a warning
+//              dim_date[is_complete_month]); the month KPI cards and the month trend are filtered to it.
+//              Left out = a warning
+//   reverseScales  template fields whose colour scales and KPI direction run the other way (a fallback where
+//              high is good, e.g. customers for Total Returns)
 //   colors     colour keys (template.json → colors); left out = the template's own colours
 //   theme      false = do not register the template theme (other pages keep the report's theme)
 //
@@ -263,6 +266,41 @@ function reverseScales(node) {
   return n;
 }
 
+// a KPI card the template marks "low is good" (direction Negative, e.g. returns): the same switch makes it
+// "high is good" – otherwise a rise in customers is shown as bad. A mapping that does not look like the
+// template's field (field-hints.json → names) and is not reversed gives a warning.
+const HINTS_FILE = path.join(TPL_DIR, 'field-hints.json');
+const HINTS = fs.existsSync(HINTS_FILE) ? readJ(HINTS_FILE) : {};
+const normName = (s) => String(s).toLowerCase().replace(/[æ]/g, 'ae').replace(/[ø]/g, 'oe').replace(/[å]/g, 'aa').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+function kpiDirection(json) {
+  const vis = json.visual;
+  if (!vis || vis.visualType !== 'kpi') return false;
+  const negative = ((vis.objects && vis.objects.status) || []).filter((s) => {
+    const d = s.properties && s.properties.direction;
+    return d && d.expr && d.expr.Literal && d.expr.Literal.Value === "'Negative'";
+  });
+  if (!negative.length) return false;
+  const ind = [...fieldsIn((vis.query && vis.query.queryState && vis.query.queryState.Indicator) || {})];
+  if (ind.some((k) => REVERSE.has(k))) {
+    for (const s of negative) s.properties.direction.expr.Literal.Value = "'Positive'";
+    return true;
+  }
+  for (const k of ind) {
+    const names = (HINTS[k] || {}).names;
+    if (fieldMap[k] && names && !names.some((n) => new RegExp(n).test(normName(fieldMap[k].name)))) {
+      warnings.push(`${k} is mapped to ${fieldMap[k].table}[${fieldMap[k].name}]: the KPI card's direction is "low is good". If high is good, add "${k}" to config.reverseScales`);
+    }
+  }
+  return false;
+}
+// the month trend: a line or area chart whose only category is the month
+function isMonthTrend(json) {
+  const vis = json.visual;
+  if (!vis || !['lineChart', 'areaChart'].includes(vis.visualType)) return false;
+  const cat = vis.query && vis.query.queryState && vis.query.queryState.Category;
+  return !!cat && (cat.projections || []).length === 1 && fieldsIn(cat).has('Calendar Lookup[Start of Month]');
+}
+
 // ---------- build the pages in memory ----------
 const pages = []; // { key, id, page, visuals: [{name, json}] }
 const dropped = [];
@@ -367,6 +405,10 @@ for (const key of chosen) {
   }
   // 7. reversed colour scales (before the fields are renamed), then fields, strings, colours, page ids
   for (const v of visuals) { const r = reverseScales(v.json); if (r) notes.push(`${key}/${v.name}: colour scale reversed (${r})`); }
+  for (const v of visuals) {
+    if (kpiDirection(v.json)) notes.push(`${key}/${v.name}: KPI direction reversed (high is good)`);
+    v.monthTrend = isMonthTrend(v.json);
+  }
   page.name = idMap[meta.id];
   // page filters and the drillthrough binding on a field the model does not have go too
   if (page.filterConfig && Array.isArray(page.filterConfig.filters)) {
@@ -381,7 +423,7 @@ for (const key of chosen) {
   remapPageRefs(page, false);
   withAliases(page, {});
   const newPage = rewrite(page);
-  const newVisuals = visuals.map((v) => { clearDataValues(v.json); remapPageRefs(v.json, false); withAliases(v.json, {}); return { name: v.name, json: rewrite(v.json), logoFile: v.logoFile }; });
+  const newVisuals = visuals.map((v) => { clearDataValues(v.json); remapPageRefs(v.json, false); withAliases(v.json, {}); return { name: v.name, json: rewrite(v.json), logoFile: v.logoFile, monthTrend: v.monthTrend }; });
   pages.push({ key, id: idMap[meta.id], page: newPage, visuals: newVisuals });
 }
 
@@ -541,7 +583,7 @@ function onlyCompleteMonths(json) {
       Where: [{ Condition: { In: { Expressions: [col({ Source: 'd' })], Values: [[{ Literal: { Value: 'true' } }]] } } }] },
     howCreated: 'User' });
 }
-const NO_COMPLETE = 'config.completeMonth is not set: the month KPI cards can end in an empty or half month ("(Blank)", -100 %) – map it to a true/false complete-month column';
+const NO_COMPLETE = 'config.completeMonth is not set: the month KPI cards and the month trend can end in an empty or half month ("(Blank)", -100 %) – map it to a true/false complete-month column';
 for (const p of pages) {
   const d = path.join(pagesDir, p.id);
   fs.mkdirSync(path.join(d, 'visuals'), { recursive: true });
@@ -556,7 +598,7 @@ for (const p of pages) {
   for (const v of p.visuals) {
     fs.mkdirSync(path.join(d, 'visuals', v.name), { recursive: true });
     noDisplayUnits(v.json); // never "tusind"/K/mio. - always the measure's own number format
-    if (v.json.visual && v.json.visual.visualType === 'kpi') onlyCompleteMonths(v.json);
+    if (v.monthTrend || (v.json.visual && v.json.visual.visualType === 'kpi')) onlyCompleteMonths(v.json);
     fs.writeFileSync(path.join(d, 'visuals', v.name, 'visual.json'), JSON.stringify(v.json, null, 2) + '\n');
   }
 }
