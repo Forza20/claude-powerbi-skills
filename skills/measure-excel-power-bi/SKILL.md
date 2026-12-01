@@ -119,7 +119,17 @@ Begge sidste args er valgfri — uden dem får arket tomme rewrite-/verifikation
 
 ### Trin 6: Lever filen
 
-Brug `present_files`. Sammenfat kort i chat hvor mange measures har rewrites og verifikations-queries, og forklar hvordan brugeren paster query'en i DAX Studio.
+Kør slutkontrollen (nedenfor). Brug derefter `present_files`. Sammenfat kort i chat hvor mange measures har rewrites og verifikations-queries, og forklar hvordan brugeren paster query'en i DAX Studio.
+
+## Slutkontrol (før levering)
+
+Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fejler, og kontrollér igen. Det, der stadig fejler eller ikke kan måles, meldes som sådan og udelades aldrig.
+
+1. Rækker på "Measures"-fanen = antal measures i TMDL.
+2. 15 af 15 kolonner findes, auto-filter er slået til, og ruden er frosset på `B2`.
+3. Hvert measure med anti-pattern har rewrite og årsag, eller teksten om manuel rewrite.
+4. 0 rewrites refererer til kolonner eller measures, der ikke findes i modellen.
+5. Hver rewrite har en verificerings-query og indgår i præcis én batch. Hurtig levering: manuelle rewrites er undtaget.
 
 ## Hurtig levering uden LLM-rewrites
 
