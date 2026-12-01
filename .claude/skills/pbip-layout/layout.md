@@ -37,10 +37,10 @@ every visual it left out. Choose in this order: the expected content, then the f
 | Template field | Expected | Fallback / how to make it |
 |---|---|---|
 | `Measure Table[Total Revenue]` | revenue | — (required) |
-| `Measure Table[Total Orders]` | number of orders (distinct order ids) | number of rows / transactions |
+| `Measure Table[Total Orders]` | number of orders (distinct order ids) **on the same rows as `Total Revenue`** (revenue statuses, valid amount) – so revenue ÷ orders is the average order value | number of rows / transactions, same rule; all orders incl. cancelled only as a separate measure |
 | `Measure Table[Total Profit]` | profit, gross margin | revenue after discount |
 | `Measure Table[Return Rate]` | a rate where **high is bad** (returns, churn, cancellations) | margin % – then change the texts (`Most Returned Product Type:` …) and the table's colour scale reads "low = red" (template: high = red) |
-| `Measure Table[Total Returns]` | returns, complaints | customers (then: `Monthly Returns` → `Monthly Customers`) |
+| `Measure Table[Total Returns]` | returns, complaints | customers (then: `Monthly Returns` → `Monthly Customers`, and `reverseScales` with this field: the KPI card's direction becomes high = good) |
 | `Measure Table[Total Customers]` | distinct customers with an order | — (customer page) |
 | `Measure Table[Previous Month Revenue/Orders/Returns]` | the measure one month back | create – measures.md "Previous month" |
 | `Measure Table[Revenue Target]`, `[Order Target]`, `[Profit Target]` | targets from the model (a target table) | last month × (1 + growth) – measures.md "Targets"; ask the user for the growth (template: 10 %) |
