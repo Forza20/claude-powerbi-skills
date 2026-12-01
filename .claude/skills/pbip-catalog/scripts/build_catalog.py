@@ -622,6 +622,9 @@ def build(parsed, slots, prev, ai, pii_reason, sql=None):
             if not pii and row['Sensitivity'] == PII_DEFAULT:
                 row['Sensitivity'] = ''   # old auto-flag that no longer applies; own text is kept
             apply_upstream(row, key, auto_upstream_column(c, t['name'], steps, sql), prev)
+            # the SQL chain from the gold column back to the source, for the slot graphs (not exported)
+            row['_sql'] = (sql.column_chain(origin.get('object', ''), origin.get('column', ''))
+                           if sql and origin.get('kind') == 'source' and origin.get('object') else '')
             row['_type'] = 'Column'
             out['columns'].append(row)
             if row['Status'] == 'Missing':
@@ -954,7 +957,7 @@ def write_lineage(parsed, cat, slots, path, fence, project):
     if slots:
         out += ['## Dashboard slots', '',
                 'One graph per slot on the dashboard page from pbip-layout: measure → dependent measures → '
-                'columns → origin in the source.', '']
+                'columns → origin in the source (with --sql: on through silver and bronze to the CSV column).', '']
         col_rows = {r['Key']: r for r in cat['columns']}
         by_slot = {}
         for s in slots:
@@ -987,6 +990,12 @@ def write_lineage(parsed, cat, slots, path, fence, project):
                 if r and r.get('Origin') and not r['Origin'].startswith('Calculated'):
                     oid = mm.node('o:' + r['Origin'], r['Origin'], 'src', 'stadium')
                     mm.edge(oid, cid)
+                    below = oid   # on through the SQL layers: gold <- silver <- bronze <- CSV
+                    for level in [x for x in (r.get('_sql') or '').split(' ← ') if x]:
+                        lid = mm.node('o:' + level, short(level, 110), 'src', 'stadium')
+                        if lid != below:
+                            mm.edge(lid, below)
+                        below = lid
             seen = set()
             for it in items:
                 t, n = parse_fkey(it['field'])
