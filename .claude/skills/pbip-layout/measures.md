@@ -18,6 +18,16 @@ template's `Total Revenue`, `Total Orders` …; `<Date>` is the date table's dat
 
 > Do **not** use the variable name `LastDate` – it collides with the DAX function `LASTDATE`.
 
+## Order count (Exec, Product: Total Orders)
+Count the same rows as `<Revenue>`: copy its row filters and leave out rows without an amount. Use the same
+measure for the previous month, the order target and the average order value.
+```dax
+revenue_orders      = CALCULATE ( DISTINCTCOUNT ( <Fact>[<order id>] ), <Revenue's row filters>, NOT ISBLANK ( <Fact>[<amount>] ) )
+average_order_value = DIVIDE ( [<Revenue>], [revenue_orders] )
+```
+All orders (incl. cancelled) is a separate measure, named so. `suggest-fields.js` lists a decision when the
+two do not match.
+
 ## Previous month (Exec: the three monthly KPIs; Product: targets)
 ```dax
 previous_month_sales  = CALCULATE ( [<Revenue>], DATEADD ( <Date>, -1, MONTH ) )
