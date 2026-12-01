@@ -73,7 +73,7 @@ python3 /home/claude/skill-name/scripts/build_report.py \
 weasyprint /home/claude/report.html /mnt/user-data/outputs/<projekt>-DAX-Analyse.pdf
 ```
 
-Endeligt: brug `present_files` til at give brugeren PDF'en.
+Endeligt: kør slutkontrollen (nedenfor), og brug derefter `present_files` til at give brugeren PDF'en.
 
 ### Trin 4: Sammenfat fund i chat
 
@@ -81,6 +81,15 @@ Efter PDF'en er leveret, opsummer kort i chat:
 - Total antal measures + status-fordeling (USED/DEP/ORPHAN)
 - Top 3-5 mest signifikante fund (ofte: bugs, orphan-grupper, mest gentagne anti-pattern)
 - En vigtig advarsel om at det er statisk analyse og at performance-claims skal verificeres mod Performance Analyzer
+
+## Slutkontrol (før levering)
+
+Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fejler, og kontrollér igen. Det, der stadig fejler eller ikke kan måles, meldes som sådan og udelades aldrig.
+
+1. USED + DEPENDENCY-ONLY + ORPHAN = antal measures i TMDL.
+2. 0 ORPHAN-measures har en reference i en `visual.json` eller i et andet measures DAX.
+3. 5 fund pr. AP-id (alle, hvis der er færre) genfindes i measurets DAX.
+4. PDF'en åbner, dens tal = `analysis.json`, og 3 af 3 forbehold står i chat-opsummeringen.
 
 ## Anti-patterns scriptet detekterer
 
