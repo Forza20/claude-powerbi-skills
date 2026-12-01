@@ -149,11 +149,21 @@ Ved hver kørsel: **bed brugeren uploade forrige kørsels state-fil hvis de vil 
 1. Gem alle step-outputs i `/mnt/user-data/outputs/agent_<projektnavn>/`
 2. Tilføj `KOERSELSLOG.md` og `agent_state_<projektnavn>.json`
 3. Pak alt i én ZIP: `/mnt/user-data/outputs/agent_<projektnavn>_leverancepakke.zip`
-4. Brug `present_files` med ZIP'en først, derefter de vigtigste enkeltfiler
-5. Afslut med kort opsummering i chat:
+4. Kør slutkontrollen (nedenfor)
+5. Brug `present_files` med ZIP'en først, derefter de vigtigste enkeltfiler
+6. Afslut med kort opsummering i chat:
    - Hovedfund (3-5 punkter)
    - Sub-skillsenes standardforbehold (statisk analyse, verificér i DAX Studio, orphan-status er pr. PBIP)
    - Evt. fejl eller fallbacks
+
+### Slutkontrol (før `present_files`)
+
+Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fejler, og kontrollér igen. Det, der stadig fejler eller ikke kan måles, meldes som sådan og udelades aldrig. En fejl stopper ikke pipelinen: skriv den i `KOERSELSLOG.md`, og pak ZIP'en igen.
+
+1. Alle valgte steps er gennemført eller logget som fejlet.
+2. ZIP'en åbner, og dens indhold = listen under `## Leverancer` plus log og state-fil.
+3. Antal measures er ens i step 1, step 2 og kataloget (for de steps, der er kørt).
+4. State-filen er gyldig JSON. Findes en forrige state-fil, stemmer diff-tallene med de to filer.
 
 ---
 

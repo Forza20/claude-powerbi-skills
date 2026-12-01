@@ -50,6 +50,15 @@ Inden et dashboard sendes til klientmøde:
 - Er alle measures og dimensions dokumenteret i Wiki?
 - Er alle tal verificeret mod kilde — ingen DAX-forsinkelse eller filterkontekst-bug?
 
+## Målbar slutkontrol
+
+Køres efter tjeklisten, når der er et færdigt dashboard. Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fejler, og kontrollér igen. Det, der stadig fejler eller ikke kan måles, meldes som sådan og udelades aldrig.
+
+1. 100 % af visuals har en konklusionsoverskrift.
+2. Load-tiden er målt og under 60 sekunder.
+3. 100 % af de viste tal = kilden.
+4. 100 % af de brugte measures er beskrevet i Wiki.
+
 ## Standardfejl jeg ofte ser
 
 - KPI-cards med 12 metrics i toppen — ingen er vigtig hvis alle er

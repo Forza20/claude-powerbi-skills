@@ -130,7 +130,7 @@ Regler:
 - Nøgler og beløbskolonner `isHidden`; Sikkerhed-tabellen `isHidden`.
 - Measures i `_Measures` (tom tabel) med `displayFolder` (Salg, Margin, Mål, Tidsintelligens) og formatString `#,0` / `0.0 %`.
 - Standard-measures: Omsætning (netto), Bruttoomsætning, Rabat, Rabat %, Antal ordrer, Antal ordrelinjer, Gns. ordreværdi, Omsætning (leveret), Kostpris, Bruttoavance, Avance %, Salgsmål, Afvigelse til mål, Målopfyldelse %, Omsætning ÅTD, Omsætning sidste år, Vækst %.
-- Zip mappen og send med SendUserFile.
+- Zip mappen, og send den med SendUserFile, når slutkontrollen (Fase 7) er kørt.
 
 ## Fase 6 – Guiden (Docs-artifact)
 
@@ -142,5 +142,15 @@ Opret dokumentet FØRST (skelet med pending-sektioner), åbn det, og fyld én se
 5. **Semantisk model** – relationstabel, indstillinger (Auto date/time fra, Mark as date table, sort by, skjul nøgler/beløb), measures, RLS + flere-regioner-variant + kendt begrænsning (mål filtreres ikke af RLS).
 6. **Publish** – credentials, scheduled refresh, RLS-tildeling, "RLS gælder kun Viewers", skift til SharePoint ændrer kun Kilde.
 7. **Afstemning** – tjekliste + DAX-forespørgsler (`ROW(...)` totaler, `SUMMARIZECOLUMNS` pr. år) med forventede tal i tabeller.
+
+## Fase 7 – Slutkontrol (før levering)
+
+Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fejler, og kontrollér igen. Det, der stadig fejler eller ikke kan måles, meldes som sådan og udelades aldrig.
+
+1. TMDL-mappen loader uden fejl (powerbi-modeling-mcp `ConnectFolder`). Uden serveren: meld "ikke målt".
+2. M-koden i PBIP = M-koden i guiden (0 forskelle pr. query).
+3. Rækketal og totaler i guiden = Python-simuleringen. Er modellen opdateret i Desktop, stemmer DAX-tallene også, ±0,01 før øre-afrunding.
+4. `-1`-række i Kunde, Produkt og Kanal, og 0 dublerede `lineageTag`.
+5. 0 nøgler i fakta uden match i dimensionen.
 
 Afslut i chatten med 3–4 korte punkter: hvad der skal rettes ved første åbning (fx `GitHubSti`), credentials, kontroltal – og at filen ikke er testet i Desktop her.
