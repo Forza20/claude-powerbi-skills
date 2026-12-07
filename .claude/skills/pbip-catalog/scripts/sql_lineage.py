@@ -214,11 +214,29 @@ def parse_select(sql, ctes=None):
     return {'items': items, 'sources': sources, 'where': where, 'ctes': ctes or {}}
 
 
+JOIN = re.compile(r'\b(?:natural\s+)?(?:(?:left|right|full)\s+(?:outer\s+)?|inner\s+|cross\s+)?join\b', re.I)
+
+
+def split_joins(fc):
+    """Split a FROM clause on its own JOINs, not on those inside a subquery."""
+    parts, start, pos, depth, quoted = [], 0, 0, 0, False
+    for m in JOIN.finditer(fc):
+        for ch in fc[pos:m.start()]:
+            if ch == "'":
+                quoted = not quoted
+            elif not quoted:
+                depth += (ch == '(') - (ch == ')')
+        pos = m.start()
+        if depth == 0 and not quoted:
+            parts.append(fc[start:m.start()])
+            start = m.end()
+    return parts + [fc[start:]]
+
+
 def parse_from(fc, ctes=None):
     ctes = ctes or {}
     sources = {}
-    parts = re.split(r'\b(?:natural\s+)?(?:(?:left|right|full)\s+(?:outer\s+)?|inner\s+|cross\s+)?join\b',
-                     fc, flags=re.I)
+    parts = split_joins(fc)
     items = []
     for p in parts:
         items.extend(split_top(p))
@@ -302,7 +320,41 @@ def is_direct(expr):
 # Resolving a select into target-column mappings
 # ---------------------------------------------------------------------------
 
-def _resolve(select, qual, col, depth=0):
+def _quoted(name):
+    return name if re.fullmatch(r'[a-z_][a-z0-9_$]*', name) else f'"{name}"'
+
+
+def expand_items(select, decl=None, depth=0):
+    """The items of a select with * and s.* written out: a subquery's own items, a table's declared columns.
+    A star that cannot be written out (unknown table) stays, one per source, with its qualifier."""
+    if depth > 8:
+        return select['items']
+    decl = decl or {}
+    srcs = select['sources']
+    real = {a: s for a, s in srcs.items() if a != s.get('name')} or srcs
+    out = []
+    for item in select['items']:
+        if not item.get('star'):
+            out.append(item)
+            continue
+        qual = item['qualifier']
+        hit = {a: s for a, s in real.items() if a == qual} if qual else real
+        if not hit:
+            out.append(item)
+            continue
+        for alias, s in hit.items():
+            if s['kind'] == 'sub':
+                names = [i for i in expand_items(s['select'], decl, depth + 1)]
+            else:
+                names = [{'name': c} for c in decl.get(s['name'], [])]
+            if not names or any(i.get('star') for i in names):
+                out.append({'star': True, 'qualifier': alias})
+            out += [{'name': i['name'], 'expr': f'{_quoted(alias)}.{_quoted(i["name"])}'}
+                    for i in names if not i.get('star') and i['name']]
+    return out
+
+
+def _resolve(select, qual, col, depth=0, decl=None):
     """(qualifier, column) inside a select -> [(table, column)] in real tables."""
     if depth > 8:
         return []
@@ -322,15 +374,19 @@ def _resolve(select, qual, col, depth=0):
             out.append((s['name'], col))
         else:
             sub = s['select']
-            item = next((i for i in sub['items'] if not i.get('star') and i['name'] == col), None)
+            items = expand_items(sub, decl)
+            item = next((i for i in items if not i.get('star') and i['name'] == col), None)
+            stars = [i for i in items if i.get('star')]
             if item:
-                out += _expr_sources(sub, item['expr'], depth + 1)
+                out += _expr_sources(sub, item['expr'], depth + 1, decl)
+            elif len(stars) == 1:   # every other source is known, so the column comes from this one
+                out += _resolve(sub, stars[0]['qualifier'], col, depth + 1, decl)
             elif any(i.get('star') for i in sub['items']):
-                out += _resolve(sub, '', col, depth + 1)
+                out += _resolve(sub, '', col, depth + 1, decl)
     return out
 
 
-def _expr_sources(select, expr, depth=0):
+def _expr_sources(select, expr, depth=0, decl=None):
     """Real (table, column) sources of an expression. Scalar subqueries such as
     (select p.d from t p where ...) are resolved inside their own select, so their aliases and
     table names do not show up as columns of the outer select."""
@@ -350,24 +406,27 @@ def _expr_sources(select, expr, depth=0):
         if inner:
             for it in inner['items']:
                 if not it.get('star'):
-                    out += _expr_sources(inner, it['expr'], depth + 1)
+                    out += _expr_sources(inner, it['expr'], depth + 1, decl)
         rest = rest[:a] + ' ' + rest[b:]
     for q, c in expr_refs(rest):
-        out += _resolve(select, q, c, depth)
+        out += _resolve(select, q, c, depth, decl)
     return out
 
 
-def select_mappings(select, target_cols=None):
+def select_mappings(select, target_cols=None, decl=None):
     """Mappings for each output column of a select: {col: {'refs', 'expr', 'direct'}}."""
     out, pos = {}, 0
-    for item in select['items']:
+    items = expand_items(select, decl)
+    if any(i.get('star') for i in items):   # unknown number of columns: match by name, not by position
+        target_cols = None if any(i.get('star') for i in select['items']) else target_cols
+    for item in items:
         if item.get('star'):
-            continue  # SELECT * into a target: passthrough handled by name below
+            continue
         name = target_cols[pos] if target_cols and pos < len(target_cols) else item['name']
         pos += 1
         if not name:
             continue
-        refs = _expr_sources(select, item['expr'])
+        refs = _expr_sources(select, item['expr'], 0, decl)
         out[name] ={'refs': list(dict.fromkeys(refs)), 'expr': item['expr'],
                      'direct': is_direct(item['expr'])}
     return out
@@ -445,15 +504,16 @@ class SqlLineage:
             select = parse_select(s[m.end():end], self._leading_ctes(s, m.start()))
             if not select:
                 continue
-            if cols is None and m.group('ins') and not any(i.get('star') for i in select['items']):
+            items = expand_items(select, self.table_cols)
+            if cols is None and m.group('ins') and not any(i.get('star') for i in items):
                 # INSERT INTO t SELECT ... without a column list: map by position to t's CREATE TABLE
                 declared = self.table_cols.get(target)
-                if declared and len(declared) == len(select['items']):
+                if declared and len(declared) == len(items):
                     cols = declared
             # later definition replaces earlier ones
             for k in [k for k in self.columns if k[0] == target]:
                 del self.columns[k]
-            for col, mp in select_mappings(select, cols).items():
+            for col, mp in select_mappings(select, cols, self.table_cols).items():
                 self.columns[(target, col)] = mp
             self.tables[target] = {
                 'sources': {s['name'] for s in select['sources'].values() if s['kind'] == 'table'}
