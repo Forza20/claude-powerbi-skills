@@ -45,10 +45,10 @@ Verificér at både `.SemanticModel/definition/tables/` og `.Report/definition/p
 
 ### Trin 2: Kør analyse-scriptet
 
-Brug `scripts/analyze_pbip.py`. Scriptet tager projekt-roden som argument og producerer en `analysis.json`-fil:
+Brug `scripts/analyze_pbip.py` (ikke med i repoet: skriv det ud fra beskrivelsen her). Scriptet tager projekt-roden som argument og producerer en `analysis.json`-fil:
 
 ```bash
-python3 /home/claude/skill-name/scripts/analyze_pbip.py \
+python3 scripts/analyze_pbip.py \
     "/path/to/PBIP project root" \
     /home/claude/analysis.json
 ```
@@ -62,10 +62,10 @@ Scriptet udskriver et resumé til stdout (status counts, top issues) og gemmer d
 
 ### Trin 3: Generér PDF-rapport
 
-Brug `scripts/build_report.py`. Det læser `analysis.json` og producerer en HTML-rapport som derefter konverteres til PDF med WeasyPrint:
+Brug `scripts/build_report.py` (ikke med i repoet: skriv det ud fra beskrivelsen her). Det læser `analysis.json` og producerer en HTML-rapport som derefter konverteres til PDF med WeasyPrint:
 
 ```bash
-python3 /home/claude/skill-name/scripts/build_report.py \
+python3 scripts/build_report.py \
     /home/claude/analysis.json \
     /home/claude/report.html \
     "<Projekt-navn til titel>"
@@ -93,7 +93,7 @@ Mål hvert punkt, og meld det som bestået eller fejlet med tal. Ret det, der fe
 
 ## Anti-patterns scriptet detekterer
 
-Scriptet detekterer disse DAX anti-patterns. Detaljerede beskrivelser findes i `references/dax-antipatterns.md` — læs den fil hvis du skal forklare et specifikt fund eller foreslå en konkret rewrite.
+Scriptet detekterer disse DAX anti-patterns. Tabellen herunder er grundlaget, når du skal forklare et specifikt fund eller foreslå en konkret rewrite.
 
 | ID | Pattern | Fix |
 |----|---------|-----|

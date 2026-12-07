@@ -1,6 +1,6 @@
 ---
 name: data-storytelling
-description: Forvandl analyser og rådata til klare forretningsfortællinger i Power BI dashboards, PowerPoint-forslag og klientpræsentationer. Aktivér når brugeren designer eller reviewer et dashboard, vælger visualtype til en KPI, strukturerer drill-through eller narrativ, anvender farve og visuelt hierarki, bygger pre-kickoff PowerPoint, eller QA'er en leverance før klientmøde. Triggerord — DK&EN — "data storytelling", "fortælling med data", "dashboard-design", "dashboard-review", "vælg visualisering/visual", "KPI-narrativ", "visuel hierarki", "drill-through", "client presentation", "stakeholder report".
+description: Forvandl analyser og rådata til klare forretningsfortællinger i Power BI dashboards, PowerPoint-forslag og klientpræsentationer. Aktivér når brugeren designer eller reviewer et dashboard, vælger visualtype til en KPI, strukturerer drill-through eller narrativ, anvender farve og visuelt hierarki, bygger pre-kickoff PowerPoint, laver en video-opsummering af KPI'er, eller QA'er en leverance før klientmøde. Triggerord — DK&EN — "data storytelling", "fortælling med data", "dashboard-design", "dashboard-review", "vælg visualisering/visual", "KPI-narrativ", "visuel hierarki", "drill-through", "client presentation", "stakeholder report", "KPI-video".
 ---
 
 # Data Storytelling
@@ -15,6 +15,7 @@ Skill til BI-konsulent-workflow: fra klientbehov til præsentationsklart Power B
 - Du strukturerer drill-through-flow eller bookmark-narrativer
 - Du QA'er en leverance før klientmødet (definition af done)
 - En kollega eller udvikler beder om feedback på et dashboard-mock
+- Du skal omsætte dashboard- eller Excel-data til en kort video (se afsnittet Video-version)
 
 ## Kerneprincipper
 
@@ -27,15 +28,24 @@ Skill til BI-konsulent-workflow: fra klientbehov til præsentationsklart Power B
 
 ## 5-trins workflow: fra brief til klientklar fortælling
 
-**1. Spørg "hvad skal klienten beslutte"** — ikke "hvad har klienten af data". KPI'er der ikke driver en beslutning er støj.
+**1. Spørg "hvad skal klienten beslutte"** — ikke "hvad har klienten af data". KPI'er der ikke driver en beslutning er støj. Hold det til 1-3 beslutninger pr. dashboard: hver ekstra beslutning tilføjer metrics, og for mange metrics er hovedårsagen til, at et dashboard ikke bliver brugt.
 
 **2. Skriv narrativet i tekst først.** 3-5 sætninger. "Omsætningen er faldet i Q1 drevet af region Nord. Marketing-spend er konstant, så ROI falder. Anbefaling: omfordel budget til region Syd." Hvis du ikke kan skrive det, har du intet at vise.
 
-**3. Map sætninger til visuals.** Én sætning = én visual. Vælg visualtype efter sætningens type (se `references/chart-selection.md`).
+**3. Map sætninger til visuals.** Én sætning = én visual. Vælg visualtype efter sætningens type.
 
 **4. Layout efter narrativ orden, ikke efter datakilde.** F-pattern: top-venstre = headline-konklusion, derefter understøttende detaljer mod højre og nedad. Drill-through til den dybe analyse, ikke som default-visning.
 
 **5. QA mod fortællingen.** Læs visuals i rækkefølge højt. Hænger fortællingen sammen? Mangler der en bro mellem to visuals? Er der visuals uden plads i fortællingen — fjern dem.
+
+## Før bygning: metrics, datatjek og designvarianter
+
+Køres efter trin 1 og før trin 3.
+
+1. **Højst 5-10 metrics,** og kun dem der hjælper de 1-3 beslutninger. Lav gerne en brain dump over de metrics, der allerede er i spil, og bed Claude foreslå flere. Behold kun dem, der tjener en beslutning.
+2. **Datatjek før bygning.** Bekræft for hver metric, at kilden kan levere den, og hvordan den tælles (definition, filter, grain). Kan en metric ikke leveres, så fjern den eller meld det, før noget bygges. Afstem tallene mod kilden efter bygning.
+3. **Design først.** Bed om 2-3 referencedashboards (screenshots) og 2-3 layoutvarianter, og vælg én, før der bygges. Ret derefter punkt for punkt.
+4. **Bygges dashboardet som Claude-dashboard (artifact),** bruger et delt dashboard åbnerens connectors: en kollega uden samme connector ser ikke tallene. Tjek det, før det deles.
 
 ## Pre-delivery checklist
 
@@ -78,6 +88,21 @@ Køres efter tjeklisten, når der er et færdigt dashboard. Mål hvert punkt, og
 | Færdigt dashboard                | Power BI .pbix + Wiki-dokumentation                  |
 | Klientpræsentation af færdig BI  | Live demo i mødet + 1-pager handout med konklusioner |
 | Review/feedback på kollegaarbejde | Punktvis kommentar pr. visual + revideret layout-skitse |
+| Video-opsummering af KPI'er      | Storyboard til godkendelse, derefter video (MP4) bygget i Claude Motion |
+
+## Video-version (storyboard først)
+
+Brug når et dashboard eller en Excel-eksport skal blive til en video på 45-90 sekunder. Claude Motion bygger videoer med kode og er en beta for Team- og Enterprise-konti: tjek først, at Motion er tilgængelig. Hvis ikke, lever storyboardet som PowerPoint.
+
+1. **Afklar seer og beslutning.** Hvad skal seeren vide efter 60 sekunder?
+2. **Skriv narrativet** i 3-5 sætninger som i workflow-trin 2. Én sætning = én scene.
+3. **Lav storyboardet** som tabel: Scene | Metric | Sammenligning | Overskrift (konklusionen) | Animation | Voice-over-sætning.
+4. **Få storyboardet godkendt, før noget bygges.** Ret metrics og tal i storyboardet, ikke i videoen, så data og video ikke skal rettes samtidig.
+5. **Navngiv designsystem og en referencevideo** for stilen. Spørg efter begge, hvis de mangler.
+6. **Skriv byg-prompten:** længde, format, godkendt storyboard, designsystem, reference, og at diagrammer og tal skal animeres.
+7. **Kør den målbare slutkontrol** på den færdige video: 100 % af de viste tal = kilden.
+
+Claude kan ikke lægge et lydspor ind i videoen. Lav voice-over i et separat stemmeværktøj (fx ElevenLabs) og læg den på MP4-filen, eller brug eksisterende lyd.
 
 ## Når du svarer i denne skill
 
@@ -87,10 +112,3 @@ Køres efter tjeklisten, når der er et færdigt dashboard. Mål hvert punkt, og
 - Mind om Wiki-dokumentation hvis brugeren ikke selv nævner det
 - Flagér performance-risici proaktivt
 - Skel mellem klienttyper — offentlig sektor ≠ finans ≠ retail
-
-## Referencer (læs efter behov)
-
-- `references/chart-selection.md` — map sætningstype til visualtype
-- `references/color-and-hierarchy.md` — farvepalet, F-pattern, accessibility
-- `references/power-bi-patterns.md` — DAX-narrativer, drill-through, bookmarks, themes
-- `references/client-presentation.md` — pre-kickoff PowerPoint, handover-møde, 1-pager-handout
