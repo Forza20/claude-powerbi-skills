@@ -10,6 +10,7 @@ does not drop below what the runs reached on 2026-11-04.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,7 +21,8 @@ SCRIPTS = Path(__file__).resolve().parent.parent / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 from sql_lineage import SqlLineage            # noqa: E402
-from build_catalog import diff_catalog, looks_english, merge_editable, needs_translation   # noqa: E402
+from build_catalog import (build, diff_catalog, looks_english, merge_editable,     # noqa: E402
+                           needs_translation, write_lineage)
 
 SQL = """
 create table gold.t1 (a int, b text);
@@ -74,6 +76,113 @@ class SqlLineageTests(unittest.TestCase):
 
     def test_raw_lines_end_at_csv_column(self):
         self.assertTrue(self.sl.column_chain('gold.o', 'order_id').endswith('fact_orders.csv › order_id'))
+
+
+class StarTests(unittest.TestCase):
+    """select * / s.* – also several levels deep, next to a join, and in the insert's own select."""
+
+    @staticmethod
+    def chain(sql, table, col):
+        sl = SqlLineage()
+        sl.add_sql(sql)
+        return sl.column_chain(table, col)
+
+    def test_nested_star_next_to_a_join(self):
+        self.assertEqual(self.chain("""
+            create table bronze.o (a text);
+            insert into silver.o (a) select z.a from (
+              select s.*, y.n from (select q.*, 1 as k from bronze.o q) s join (select 1 as n) y on true) z;
+            """, 'silver.o', 'a'), 'bronze.o.a')
+
+    def test_star_in_the_insert_itself(self):
+        # the form of the run 2026-11-05_hotel_s771773: insert … select s.*, … with no column list
+        sql = """
+            insert into silver.stg
+            select s.*, row_number() over (partition by s.id order by s.q) as rn
+            from (select a.*, (a.amount is not null)::int as q
+                  from (select p.id, p.amt as amount from bronze.b p) a) s;
+            insert into gold.f (revenue) select t.amount from silver.stg t;
+            """
+        self.assertEqual(self.chain(sql, 'gold.f', 'revenue'), 'silver.stg.amount ← bronze.b.amt')
+
+    def test_star_in_the_insert_maps_by_position(self):
+        self.assertEqual(self.chain("""
+            create table bronze.b (id int, amt numeric);
+            create table silver.s (key int, amount numeric, rn int);
+            insert into silver.s select b.*, 1 as rn from bronze.b b;
+            """, 'silver.s', 'amount'), 'bronze.b.amt')
+
+    def test_two_stars_pick_the_table_that_declares_the_column(self):
+        sql = """
+            create table bronze.x (id int, a text);
+            create table bronze.y (id2 int, b text);
+            insert into silver.t (b) select z.b from (select x.*, y.* from bronze.x x join bronze.y y on x.id = y.id2) z;
+            """
+        self.assertEqual(self.chain(sql, 'silver.t', 'b'), 'bronze.y.b')
+
+    def test_two_stars_of_unknown_tables_are_not_guessed(self):
+        sql = """
+            insert into silver.t (b) select z.b from (select x.*, y.* from bronze.x x join bronze.y y on x.id = y.id) z;
+            """
+        self.assertEqual(self.chain(sql, 'silver.t', 'b'), '')
+
+    def test_star_of_a_table_declared_with_like_still_passes_through(self):
+        sql = """
+            create table silver.stg (like bronze.b, rn int);
+            insert into silver.t (a) select z.a from (select * from silver.stg) z;
+            """
+        self.assertEqual(self.chain(sql, 'silver.t', 'a'), 'silver.stg.a')
+
+
+class SlotLineageTests(unittest.TestCase):
+    """The slot graphs in lineage.md go on from the gold column to the CSV column."""
+
+    @staticmethod
+    def lineage(sql_text):
+        origin = {'kind': 'source', 'object': 'gold.fact', 'column': 'revenue', 'query': 'fact', 'source': {}}
+        col = {'name': 'revenue', 'isHidden': False, 'dataType': 'decimal', 'origin': origin, 'lineage': []}
+        measure = {'name': 'Revenue', 'expression': 'SUM(fact[revenue])', 'isHidden': False,
+                   'dependencies': {'measures': [], 'columns': [{'table': 'fact', 'column': 'revenue'}], 'tables': []}}
+        parsed = {'model': {'name': 'm', 'relationships': [], 'expressions': [], 'tables': [
+            {'name': 'fact', 'columns': [col], 'measures': [measure], 'partitions': [], 'isHidden': False}]},
+            'report': {'pages': []}}
+        slots = [{'slot': 'KPI 1', 'field': 'fact[Revenue]', 'role': 'Value', 'label': ''}]
+        sql = None
+        if sql_text:
+            sql = SqlLineage()
+            sql.add_sql(sql_text)
+        cat = build(parsed, slots, {}, {}, lambda c, t: '', sql)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'lineage.md'
+            write_lineage(parsed, cat, slots, path, 'github', 'm')
+            text = path.read_text(encoding='utf-8')
+        return text[text.index('## Dashboard slots'):text.index('## Column lineage per table')]
+
+    SQL = """
+        create table bronze.o (amount text);
+        insert into bronze.o select r.f[1]
+        from (select string_to_array(line, ',') as f from bronze.raw_lines where file_name = 'fact_orders') r;
+        insert into silver.o (amount) select o.amount from bronze.o o;
+        insert into gold.fact (revenue) select s.amount from silver.o s;
+        """
+
+    def test_graph_reaches_the_csv_column(self):
+        text = self.lineage(self.SQL)
+        graph = text[:text.index('| Column |')]
+        for node in ('gold.fact.revenue', 'silver.o.amount', 'bronze.o.amount', 'fact_orders.csv › amount'):
+            self.assertIn(node, graph)
+
+    def test_graph_edges_run_from_csv_to_gold(self):
+        text = self.lineage(self.SQL)
+        ids = {label: n for n, label in re.findall(r'(n\d+)\(\["([^"]+)"\]\)', text)}
+        edge = lambda a, b: f'{ids[a]} --> {ids[b]}'   # noqa: E731
+        self.assertIn(edge('silver.o.amount', 'gold.fact.revenue'), text)
+        self.assertIn(edge('bronze.o.amount', 'silver.o.amount'), text)
+
+    def test_without_sql_the_graph_is_unchanged(self):
+        text = self.lineage('')
+        self.assertIn('gold.fact.revenue', text)
+        self.assertNotIn('silver.', text)
 
 
 class LanguageTests(unittest.TestCase):
