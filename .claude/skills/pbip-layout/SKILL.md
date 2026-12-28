@@ -65,8 +65,8 @@ Work with the user in their language (English by default).
    - **A colour choice changes colours only.** Hex codes or a screenshot only fill `colors` (and `theme`)
      in config.json – pages, fields, texts, fonts, number formats and positions stay exactly as with
      *Standard*. The generator refuses unknown keys and anything that is not `#RRGGBB`;
-     `node "<skill folder>/tests/colors-only.test.js"` and `tests/business.test.js` prove it – run both after
-     changing `gen-report.js`. The business keys: layout-business.md → Colours (good/bad/neutral are fixed).
+     `node "<skill folder>/tests/colors-only.test.js"` and `tests/business.test.js` prove it – run both, and
+     `tests/kpi-rules.test.js` (KPI direction, order rows, complete months), after changing `gen-report.js`. The business keys: layout-business.md → Colours (good/bad/neutral are fixed).
    - **Screenshot:** measure the colours instead of guessing:
      `powershell -NoProfile -ExecutionPolicy Bypass -File "<skill folder>/scripts/palette.ps1" -Path "<image>"`
      → `suggestion` has every colour key; mention `accentAdjusted`. The path of a pasted image is in the
