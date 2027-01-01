@@ -268,6 +268,29 @@ def auto_upstream_column(c, table, steps, sql):
     return ''
 
 
+def untraced_reason(c, source, steps, sql):
+    """Why a column of a table that reads a database or file has no real source, or ''.
+
+    `source` is the table's own data source. It is found without the column trace, so a trace that goes
+    wrong (as with a server name in a parameter) shows up here instead of as a filled Upstream source."""
+    if c.get('isCalculated') or (source or {}).get('kind') in (None, '', 'Other', 'Unknown'):
+        return ''
+    o = c.get('origin') or {}
+    if o.get('kind') == 'source':
+        obj, col = o.get('object', ''), o.get('column', '')
+        if sql and obj and not sql.column_chain(obj, col):
+            # a table that is only declared is where the SQL starts, so the trace is complete
+            if obj in sql.tables or col not in sql.table_cols.get(obj, []):
+                return f'{obj}.{col} was not followed in the SQL files'
+        return ''
+    made_here = any(e['action'] in ('Calculated', 'Index/key', 'Aggregated') for e in c.get('lineage') or [])
+    # a fixed list, or a calendar built from the first and last date of another table
+    generated = steps.get((o.get('query'), o.get('step')), '').lstrip().startswith(('#table', '#date', 'List.'))
+    if o.get('kind') == 'computed' and (made_here or generated):
+        return ''
+    return f"the trace ends in {origin_text(o) or 'nothing'}, but the table reads {source_text(source)}"
+
+
 def auto_upstream_table(t, ttype, steps, sql, model):
     if ttype == 'Measures':
         return 'None – measure table in Power BI'
@@ -562,7 +585,7 @@ def build(parsed, slots, prev, ai, pii_reason, sql=None):
         return ', '.join(sorted(set(indirect.get(key, set())) - own))
 
     out = {'tables': [], 'columns': [], 'measures': [], 'relationships': [],
-           'sources': [], 'slots': [], 'missing': []}
+           'sources': [], 'slots': [], 'missing': [], 'untraced': []}
 
     steps = {}   # (query, step) -> M expression, for upstream texts
     for t in tables:
@@ -630,6 +653,9 @@ def build(parsed, slots, prev, ai, pii_reason, sql=None):
             if not pii and row['Sensitivity'] == PII_DEFAULT:
                 row['Sensitivity'] = ''   # old auto-flag that no longer applies; own text is kept
             apply_upstream(row, key, auto_upstream_column(c, t['name'], steps, sql), prev)
+            reason = untraced_reason(c, src, steps, sql)
+            if reason and row['Upstream source'] == row[UPSTREAM_AUTO]:   # the user's own text is trusted
+                out['untraced'].append({'Key': key, 'Reason': reason})
             # the SQL chain from the gold column back to the source, for the slot graphs (not exported)
             row['_sql'] = (sql.column_chain(origin.get('object', ''), origin.get('column', ''))
                            if sql and origin.get('kind') == 'source' and origin.get('object') else '')
@@ -1258,6 +1284,8 @@ def main():
                         if r.get('Upstream source') and r.get('Upstream source') == r.get(UPSTREAM_AUTO)),
             'of': len(cat['tables']) + len(cat['columns']),
             'sqlTargets': len(sql.tables) if sql else 0,
+            'untraced': len(cat['untraced']),
+            'untracedFields': cat['untraced'][:20],   # all of them are in catalog.json
         },
         'lineageHtml': html_info,
     }, indent=2, ensure_ascii=False))

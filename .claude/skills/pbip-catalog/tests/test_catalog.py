@@ -272,6 +272,49 @@ expression Database = "shop" meta [IsParameterQuery=true, Type="Text"]
                          ('source', 'gold.dim_item', 'item', 'PostgreSQL'))
 
 
+class UntracedTests(unittest.TestCase):
+    """Columns that should reach the table's database or file, but do not, are reported."""
+
+    DB = {'kind': 'PostgreSQL', 'details': 'localhost'}
+
+    def untraced(self, origin, source=DB, lineage=(), sql=None, prev=None, steps=()):
+        col = {'name': 'a', 'isHidden': False, 'dataType': 'string', 'origin': origin, 'lineage': list(lineage)}
+        model = {'name': 'm', 'relationships': [], 'expressions': [], 'tables': [
+            {'name': 't', 'columns': [col], 'measures': [], 'isHidden': False,
+             'partitions': [{'resolvedSource': source, 'steps': list(steps)}]}]}
+        cat = build({'model': model, 'report': {'pages': []}}, [], prev or {}, {}, lambda c, t: '', sql)
+        return [u['Key'] for u in cat['untraced']]
+
+    LOST = {'kind': 'computed', 'query': 'Server', 'step': '__expr__', 'column': 'a'}
+    GOLD = {'kind': 'source', 'object': 'gold.t', 'column': 'a', 'query': 't', 'source': DB}
+
+    def test_trace_that_ends_in_a_parameter_is_reported(self):
+        self.assertEqual(self.untraced(self.LOST), ['t[a]'])
+
+    def test_calculated_column_is_not_reported(self):
+        step = {'query': 't', 'action': 'Beregnet', 'detail': 'each 1'}
+        self.assertEqual(self.untraced({'kind': 'computed', 'query': 't', 'step': 'A'}, lineage=[step]), [])
+
+    def test_calendar_built_from_the_dates_of_another_table_is_not_reported(self):
+        step = {'name': 'Start', 'expression': '#date(Date.Year(List.Min(Dates)), 1, 1)'}
+        self.assertEqual(self.untraced({'kind': 'computed', 'query': 't', 'step': 'Start'}, steps=[step]), [])
+
+    def test_table_without_an_external_source_is_not_reported(self):
+        self.assertEqual(self.untraced(self.LOST, source={'kind': 'Other', 'details': ''}), [])
+
+    def test_text_from_the_user_is_trusted(self):
+        prev = {'t[a]': {'Key': 't[a]', 'Upstream source': 'Till system', 'Upstream source (auto)': 'x'}}
+        self.assertEqual(self.untraced(self.LOST, prev=prev), [])
+
+    def test_gold_column_missing_in_the_sql_is_reported(self):
+        for sql_text, expected in (('create view gold.t as select s.b from silver.s s;', ['t[a]']),
+                                   ('create view gold.t as select s.a from silver.s s;', []),
+                                   ('create table gold.t (a text);', [])):
+            sql = SqlLineage()
+            sql.add_sql(sql_text)
+            self.assertEqual(self.untraced(self.GOLD, sql=sql), expected, sql_text)
+
+
 class LanguageTests(unittest.TestCase):
     def test_english(self):
         for t in ['Revenue on paid invoice lines.', 'All measures. The column is a hidden placeholder.',
