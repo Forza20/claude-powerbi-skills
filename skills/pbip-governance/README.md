@@ -55,7 +55,7 @@ For users without the skill installed, the standalone `assets/pbip-inspector.htm
 ## Limitations
 
 - **PBIX binary files are not supported.** Save your `.pbix` as a PBIP via Power BI Desktop → File → Save As → Power BI Project first.
-- **No transitive DAX dependency graph in v1.** Measure-to-measure dependencies are not computed.
+- **No transitive DAX dependency graph.** The parser lists the direct dependencies of each measure. The `pbip-catalog` skill builds the full chain.
 - **No VertiPaq statistics.** Column cardinality and storage size require Analysis Services access, which filesystem-only parsing cannot provide.
 - **M expression parsing is regex-based**, not a full M parser — unusual source functions may be flagged as "Other".
 
