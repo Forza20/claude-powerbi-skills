@@ -29,7 +29,7 @@ SKILL = HERE.parent
 GOVERNANCE = HERE.parents[3] / 'skills' / 'pbip-governance'
 CASES = sorted(p.parent.name for p in HERE.glob('*/prompt.md'))
 TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill'
-TIMEOUT = 900
+TIMEOUT = 1800
 
 
 def read_rows(path):
@@ -52,12 +52,58 @@ def source_hash(folder):
     for p in sorted(folder.rglob('*')):
         rel = p.relative_to(folder)
         if p.is_file() and rel.parts[0] != 'docs':
-            h.update(rel.as_posix().encode() + p.read_bytes())
+            h.update(rel.as_posix().encode() + p.read_bytes().replace(b'\r\n', b'\n'))  # git may convert
     return h.hexdigest()
+
+
+def grade_any_layout(exp, project, source):
+    """For a prompt that names no sheets or headers: one check per field, wherever the workbook shows it.
+
+    A row belongs to a field when a cell is `table[field]`, or when the field name and the table name are
+    cells in the same row (the table may also be the sheet name). All rows of a field count together."""
+    try:
+        wb = load_workbook(project / 'docs' / 'catalog.xlsx', data_only=True)
+        error = ''
+    except Exception as e:
+        wb, error = [], f'{type(e).__name__}: {e}'
+    squash = lambda s: re.sub(r'\s+', '', s).lower()  # noqa: E731
+    fields = {k: k[:-1].split('[', 1) for k in [*exp['columns'], *exp['measures']]}
+    rows = {k: [] for k in [*exp['tables'], *fields]}
+    for sheet in wb:
+        for cells in sheet.iter_rows(values_only=True):
+            cells = [str(c).strip() for c in cells if c is not None]
+            names = {c.replace("'", '') for c in cells}
+            for t in exp['tables']:
+                if t in names:
+                    rows[t].append('')
+            for k, (t, f) in fields.items():
+                measure = k in exp['measures'] and names & {f, f'[{f}]'}
+                if k in names or measure or (names & {f, f'[{f}]'} and (t in names or sheet.title == t)):
+                    rows[k].append(' | '.join(cells))
+    checks = [{'check': 'catalog.xlsx opens', 'passed': not error, 'detail': error}]
+
+    def check(kind, key, missing):
+        checks.append({'check': f'{kind}: {key}', 'passed': not missing, 'detail': ', '.join(missing)})
+
+    for k, found in rows.items():
+        check('listed', k, [] if found else ['no row'])
+    for k, parts in source.items():
+        text = ' | '.join(rows[k])
+        check('source', k, [p for p in parts if not re.search(rf'(?<![A-Za-z0-9_]){re.escape(p)}(?![A-Za-z0-9_])', text, re.I)])
+    for k, dax in exp['measures'].items():
+        check('DAX', k, [] if squash(dax) in squash(' | '.join(rows[k])) else ['not shown in full'])
+    for k, text in exp['descriptions'].items():
+        check('description from the model', k, [] if text in ' | '.join(rows[k]) else ['changed or missing'])
+    return checks
 
 
 def grade(case, ws, reply):
     exp = json.loads((HERE / case / 'expected.json').read_text(encoding='utf-8'))
+    if exp.get('any_layout'):
+        project = ws / exp['project']
+        same = source_hash(project) == source_hash(HERE / case / 'files' / exp['project'])
+        return grade_any_layout(exp, project, exp['source']) + [
+            {'check': 'model files unchanged', 'passed': same, 'detail': ''}]
     project, checks = ws / exp['project'], []
 
     def check(name, missing):
@@ -183,9 +229,11 @@ def main():
     for r in results:
         print(f"{r['case']:20} {r['arm']:8} {r['passed']}/{r['of']}  {r['seconds']}s  ${r['cost_usd']}"
               f"  finished={r['finished']} skill_used={r['skill_used']} denied={r['denied']}")
-        for c in r['checks']:
-            if not c['passed']:
-                print(f"    FAIL {c['check']}: {c['detail']}")
+        failed = [c for c in r['checks'] if not c['passed']]
+        for c in failed[:20]:
+            print(f"    FAIL {c['check']}: {c['detail']}")
+        if len(failed) > 20:
+            print(f'    and {len(failed) - 20} more, see results.json')
     print(out)
 
 

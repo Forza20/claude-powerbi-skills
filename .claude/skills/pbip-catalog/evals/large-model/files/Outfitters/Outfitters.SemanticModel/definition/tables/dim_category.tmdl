@@ -1,0 +1,26 @@
+table dim_category
+
+	column category_id
+		dataType: string
+		sourceColumn: category_id
+
+	column category_name
+		dataType: string
+		sourceColumn: category_name
+
+	column department
+		dataType: string
+		sourceColumn: department
+
+	column division
+		dataType: string
+		sourceColumn: division
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_category"]}[Data]
+				in
+				    Data

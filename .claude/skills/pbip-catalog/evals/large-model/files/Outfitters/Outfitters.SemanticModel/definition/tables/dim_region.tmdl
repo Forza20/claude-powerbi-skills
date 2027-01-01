@@ -1,0 +1,26 @@
+table dim_region
+
+	column region_id
+		dataType: string
+		sourceColumn: region_id
+
+	column region_name
+		dataType: string
+		sourceColumn: region_name
+
+	column country
+		dataType: string
+		sourceColumn: country
+
+	column sales_director
+		dataType: string
+		sourceColumn: sales_director
+
+	partition dim_region = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_region"]}[Data]
+				in
+				    Data

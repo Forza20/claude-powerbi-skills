@@ -1,0 +1,40 @@
+table dim_employee
+
+	column 'Employee Id'
+		dataType: string
+		sourceColumn: Employee Id
+
+	column 'Employee Name'
+		dataType: string
+		sourceColumn: Employee Name
+
+	column 'Job Title'
+		dataType: string
+		sourceColumn: Job Title
+
+	column 'Store Id'
+		dataType: string
+		sourceColumn: Store Id
+
+	column 'Hire Date'
+		dataType: dateTime
+		sourceColumn: Hire Date
+
+	/// Pay grade. Restricted to HR.
+	column 'Salary Band'
+		dataType: string
+		sourceColumn: Salary Band
+
+	column 'Manager Id'
+		dataType: string
+		sourceColumn: Manager Id
+
+	partition dim_employee = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_employee"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"employee_id", "Employee Id"}, {"employee_name", "Employee Name"}, {"job_title", "Job Title"}, {"store_id", "Store Id"}, {"hire_date", "Hire Date"}, {"salary_band", "Salary Band"}, {"manager_id", "Manager Id"}})
+				in
+				    Renamed

@@ -1,0 +1,48 @@
+table fact_returns
+
+	column 'Return No'
+		dataType: string
+		sourceColumn: Return No
+
+	column 'Order No'
+		dataType: string
+		sourceColumn: Order No
+
+	column 'Product Id'
+		dataType: string
+		sourceColumn: Product Id
+
+	column 'Store Id'
+		dataType: string
+		sourceColumn: Store Id
+
+	column 'Reason Id'
+		dataType: string
+		sourceColumn: Reason Id
+
+	column 'Return Date'
+		dataType: dateTime
+		sourceColumn: Return Date
+
+	column 'Return Quantity'
+		dataType: decimal
+		sourceColumn: Return Quantity
+
+	column 'Refund Amount'
+		dataType: decimal
+		sourceColumn: Refund Amount
+
+	column 'Refund per Unit'
+		dataType: decimal
+		sourceColumn: Refund per Unit
+
+	partition fact_returns = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_returns"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"return_no", "Return No"}, {"order_no", "Order No"}, {"product_id", "Product Id"}, {"store_id", "Store Id"}, {"reason_id", "Reason Id"}, {"return_date", "Return Date"}, {"return_quantity", "Return Quantity"}, {"refund_amount", "Refund Amount"}}),
+				    RefundPerUnit = Table.AddColumn(Renamed, "Refund per Unit", each [Refund Amount] / [Return Quantity], type number)
+				in
+				    RefundPerUnit

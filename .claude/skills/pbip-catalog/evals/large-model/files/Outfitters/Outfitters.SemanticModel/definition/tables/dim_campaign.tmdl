@@ -1,0 +1,35 @@
+table dim_campaign
+
+	column 'Campaign Id'
+		dataType: string
+		sourceColumn: Campaign Id
+
+	column 'Campaign Name'
+		dataType: string
+		sourceColumn: Campaign Name
+
+	column 'Channel Id'
+		dataType: string
+		sourceColumn: Channel Id
+
+	column 'Start Date'
+		dataType: dateTime
+		sourceColumn: Start Date
+
+	column 'End Date'
+		dataType: dateTime
+		sourceColumn: End Date
+
+	column Budget
+		dataType: decimal
+		sourceColumn: Budget
+
+	partition dim_campaign = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_campaign"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"campaign_id", "Campaign Id"}, {"campaign_name", "Campaign Name"}, {"channel_id", "Channel Id"}, {"start_date", "Start Date"}, {"end_date", "End Date"}, {"budget", "Budget"}})
+				in
+				    Renamed

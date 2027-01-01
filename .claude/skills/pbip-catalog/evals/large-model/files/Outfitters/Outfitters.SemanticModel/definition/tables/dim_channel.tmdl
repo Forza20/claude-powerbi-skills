@@ -1,0 +1,22 @@
+table dim_channel
+
+	column channel_id
+		dataType: string
+		sourceColumn: channel_id
+
+	column channel_name
+		dataType: string
+		sourceColumn: channel_name
+
+	column channel_group
+		dataType: string
+		sourceColumn: channel_group
+
+	partition dim_channel = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_channel"]}[Data]
+				in
+				    Data

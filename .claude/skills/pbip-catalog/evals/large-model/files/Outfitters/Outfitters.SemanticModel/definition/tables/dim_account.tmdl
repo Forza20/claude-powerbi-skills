@@ -1,0 +1,23 @@
+table dim_account
+
+	column account
+		dataType: string
+		sourceColumn: account
+
+	column account_name
+		dataType: string
+		sourceColumn: account_name
+
+	column account_group
+		dataType: string
+		sourceColumn: account_group
+
+	partition dim_account = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\chart_of_accounts.csv"), [Delimiter=";", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"acct", "account"}, {"acct_nm", "account_name"}, {"grp", "account_group"}})
+				in
+				    Renamed

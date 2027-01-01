@@ -1,0 +1,821 @@
+{
+ "project": "Outfitters",
+ "any_layout": true,
+ "tables": [
+  "dim_customer",
+  "dim_product",
+  "dim_category",
+  "dim_brand",
+  "dim_store",
+  "dim_region",
+  "dim_employee",
+  "dim_supplier",
+  "dim_campaign",
+  "dim_channel",
+  "dim_currency",
+  "dim_warehouse",
+  "dim_return_reason",
+  "dim_carrier",
+  "fact_sales",
+  "fact_returns",
+  "fact_inventory",
+  "fact_purchases",
+  "fact_shipments",
+  "fact_web_sessions",
+  "fact_sales_target",
+  "fact_budget",
+  "dim_account",
+  "dim_date",
+  "_Measures"
+ ],
+ "columns": [
+  "dim_customer[Customer Id]",
+  "dim_customer[Customer Name]",
+  "dim_customer[Email]",
+  "dim_customer[Phone]",
+  "dim_customer[Birth Date]",
+  "dim_customer[Country]",
+  "dim_customer[City]",
+  "dim_customer[Postal Code]",
+  "dim_customer[Segment]",
+  "dim_customer[Loyalty Tier]",
+  "dim_customer[Joined On]",
+  "dim_product[Product Id]",
+  "dim_product[Product Name]",
+  "dim_product[Category Id]",
+  "dim_product[Brand Id]",
+  "dim_product[Color]",
+  "dim_product[Size]",
+  "dim_product[Weight Kg]",
+  "dim_product[List Price]",
+  "dim_product[Launch Date]",
+  "dim_product[Is Active]",
+  "dim_category[category_id]",
+  "dim_category[category_name]",
+  "dim_category[department]",
+  "dim_category[division]",
+  "dim_brand[brand_id]",
+  "dim_brand[brand_name]",
+  "dim_brand[country_of_origin]",
+  "dim_brand[is_own_brand]",
+  "dim_store[Store Id]",
+  "dim_store[Store Name]",
+  "dim_store[Region Id]",
+  "dim_store[Open Date]",
+  "dim_store[Floor Area]",
+  "dim_store[Store Type]",
+  "dim_store[Manager Name]",
+  "dim_region[region_id]",
+  "dim_region[region_name]",
+  "dim_region[country]",
+  "dim_region[sales_director]",
+  "dim_employee[Employee Id]",
+  "dim_employee[Employee Name]",
+  "dim_employee[Job Title]",
+  "dim_employee[Store Id]",
+  "dim_employee[Hire Date]",
+  "dim_employee[Salary Band]",
+  "dim_employee[Manager Id]",
+  "dim_supplier[supplier_id]",
+  "dim_supplier[supplier_name]",
+  "dim_supplier[country]",
+  "dim_supplier[payment_terms]",
+  "dim_supplier[lead_time_days]",
+  "dim_supplier[rating]",
+  "dim_campaign[Campaign Id]",
+  "dim_campaign[Campaign Name]",
+  "dim_campaign[Channel Id]",
+  "dim_campaign[Start Date]",
+  "dim_campaign[End Date]",
+  "dim_campaign[Budget]",
+  "dim_channel[channel_id]",
+  "dim_channel[channel_name]",
+  "dim_channel[channel_group]",
+  "dim_currency[currency_id]",
+  "dim_currency[currency_name]",
+  "dim_currency[symbol]",
+  "dim_warehouse[warehouse_id]",
+  "dim_warehouse[warehouse_name]",
+  "dim_warehouse[region_id]",
+  "dim_warehouse[capacity]",
+  "dim_return_reason[reason_id]",
+  "dim_return_reason[reason_text]",
+  "dim_return_reason[is_defect]",
+  "dim_carrier[carrier_id]",
+  "dim_carrier[carrier_name]",
+  "dim_carrier[service_level]",
+  "fact_sales[Order No]",
+  "fact_sales[Line No]",
+  "fact_sales[Customer Id]",
+  "fact_sales[Product Id]",
+  "fact_sales[Store Id]",
+  "fact_sales[Employee Id]",
+  "fact_sales[Campaign Id]",
+  "fact_sales[Currency Id]",
+  "fact_sales[Order Date]",
+  "fact_sales[Quantity]",
+  "fact_sales[Net Amount]",
+  "fact_sales[Discount Amount]",
+  "fact_sales[Unit Cost]",
+  "fact_sales[Gross Profit]",
+  "fact_sales[Gross Amount]",
+  "fact_returns[Return No]",
+  "fact_returns[Order No]",
+  "fact_returns[Product Id]",
+  "fact_returns[Store Id]",
+  "fact_returns[Reason Id]",
+  "fact_returns[Return Date]",
+  "fact_returns[Return Quantity]",
+  "fact_returns[Refund Amount]",
+  "fact_returns[Refund per Unit]",
+  "fact_inventory[product_id]",
+  "fact_inventory[warehouse_id]",
+  "fact_inventory[snapshot_date]",
+  "fact_inventory[on_hand]",
+  "fact_inventory[reserved]",
+  "fact_inventory[blocked]",
+  "fact_inventory[stock_value]",
+  "fact_inventory[available]",
+  "fact_purchases[purchase_no]",
+  "fact_purchases[product_id]",
+  "fact_purchases[supplier_id]",
+  "fact_purchases[warehouse_id]",
+  "fact_purchases[order_date]",
+  "fact_purchases[receipt_date]",
+  "fact_purchases[ordered_quantity]",
+  "fact_purchases[received_quantity]",
+  "fact_purchases[purchase_amount]",
+  "fact_purchases[open_quantity]",
+  "fact_shipments[Shipment No]",
+  "fact_shipments[Order No]",
+  "fact_shipments[Carrier Id]",
+  "fact_shipments[Warehouse Id]",
+  "fact_shipments[Shipped Date]",
+  "fact_shipments[Delivered Date]",
+  "fact_shipments[Freight Cost]",
+  "fact_shipments[Parcels]",
+  "fact_shipments[Freight per Parcel]",
+  "fact_web_sessions[session_id]",
+  "fact_web_sessions[customer_id]",
+  "fact_web_sessions[channel_id]",
+  "fact_web_sessions[campaign_id]",
+  "fact_web_sessions[session_date]",
+  "fact_web_sessions[page_views]",
+  "fact_web_sessions[duration_seconds]",
+  "fact_web_sessions[orders]",
+  "fact_sales_target[store_id]",
+  "fact_sales_target[target_month]",
+  "fact_sales_target[target_revenue]",
+  "fact_sales_target[target_units]",
+  "fact_budget[region_id]",
+  "fact_budget[account]",
+  "fact_budget[budget_month]",
+  "fact_budget[budget_amount]",
+  "dim_account[account]",
+  "dim_account[account_name]",
+  "dim_account[account_group]",
+  "dim_date[date]",
+  "dim_date[year]",
+  "dim_date[month_no]"
+ ],
+ "measures": {
+  "_Measures[Revenue]": "SUM(fact_sales[Net Amount])",
+  "_Measures[Gross Revenue]": "SUM(fact_sales[Gross Amount])",
+  "_Measures[Units Sold]": "SUM(fact_sales[Quantity])",
+  "_Measures[Orders]": "DISTINCTCOUNT(fact_sales[Order No])",
+  "_Measures[Customers]": "DISTINCTCOUNT(fact_sales[Customer Id])",
+  "_Measures[Profit]": "SUM(fact_sales[Gross Profit])",
+  "_Measures[Discount]": "SUM(fact_sales[Discount Amount])",
+  "_Measures[Refunds]": "SUM(fact_returns[Refund Amount])",
+  "_Measures[Units Returned]": "SUM(fact_returns[Return Quantity])",
+  "_Measures[Stock Value]": "CALCULATE(SUM(fact_inventory[stock_value]), LASTDATE(dim_date[date]))",
+  "_Measures[Stock Available]": "CALCULATE(SUM(fact_inventory[available]), LASTDATE(dim_date[date]))",
+  "_Measures[Purchases]": "SUM(fact_purchases[purchase_amount])",
+  "_Measures[Open Purchase Units]": "SUM(fact_purchases[open_quantity])",
+  "_Measures[Freight]": "SUM(fact_shipments[Freight Cost])",
+  "_Measures[Parcels Shipped]": "SUM(fact_shipments[Parcels])",
+  "_Measures[Sessions]": "DISTINCTCOUNT(fact_web_sessions[session_id])",
+  "_Measures[Web Orders]": "SUM(fact_web_sessions[orders])",
+  "_Measures[Target Revenue]": "SUM(fact_sales_target[target_revenue])",
+  "_Measures[Target Units]": "SUM(fact_sales_target[target_units])",
+  "_Measures[Budget]": "SUM(fact_budget[budget_amount])",
+  "_Measures[Net Revenue]": "[Revenue] - [Refunds]",
+  "_Measures[Margin %]": "DIVIDE([Profit], [Revenue])",
+  "_Measures[Discount %]": "DIVIDE([Discount], [Gross Revenue])",
+  "_Measures[Return Rate]": "DIVIDE([Units Returned], [Units Sold])",
+  "_Measures[Average Order Value]": "DIVIDE([Revenue], [Orders])",
+  "_Measures[Revenue per Customer]": "DIVIDE([Revenue], [Customers])",
+  "_Measures[Revenue vs Target]": "[Revenue] - [Target Revenue]",
+  "_Measures[Revenue vs Target %]": "DIVIDE([Revenue vs Target], [Target Revenue])",
+  "_Measures[Conversion Rate]": "DIVIDE([Web Orders], [Sessions])",
+  "_Measures[Freight %]": "DIVIDE([Freight], [Net Revenue])",
+  "_Measures[Revenue LY]": "CALCULATE([Revenue], DATEADD(dim_date[date], -1, YEAR))",
+  "_Measures[Revenue Growth %]": "DIVIDE([Revenue] - [Revenue LY], [Revenue LY])",
+  "_Measures[Revenue YTD]": "TOTALYTD([Revenue], dim_date[date])",
+  "_Measures[Own Brand Revenue]": "CALCULATE([Revenue], dim_brand[is_own_brand] = \"Yes\")",
+  "_Measures[Own Brand Share]": "DIVIDE([Own Brand Revenue], [Revenue])",
+  "_Measures[Defect Refunds]": "CALCULATE([Refunds], dim_return_reason[is_defect] = \"Yes\")",
+  "_Measures[Stock Cover Days]": "DIVIDE([Stock Available], DIVIDE([Units Sold], 30))",
+  "_Measures[Active Products]": "CALCULATE(COUNTROWS(dim_product), dim_product[Is Active] = \"Yes\")",
+  "_Measures[Revenue per m2]": "DIVIDE([Revenue], SUM(dim_store[Floor Area]))",
+  "_Measures[Contribution]": "[Profit] - [Freight] - [Refunds]"
+ },
+ "source": {
+  "dim_customer[Customer Id]": [
+   "crm_kna1",
+   "kunnr"
+  ],
+  "dim_customer[Customer Name]": [
+   "crm_kna1",
+   "name1"
+  ],
+  "dim_customer[Email]": [
+   "crm_kna1",
+   "smtp_addr"
+  ],
+  "dim_customer[Phone]": [
+   "crm_kna1",
+   "telf1"
+  ],
+  "dim_customer[Birth Date]": [
+   "crm_kna1",
+   "gbdat"
+  ],
+  "dim_customer[Country]": [
+   "crm_kna1",
+   "land1"
+  ],
+  "dim_customer[City]": [
+   "crm_kna1",
+   "ort01"
+  ],
+  "dim_customer[Postal Code]": [
+   "crm_kna1",
+   "pstlz"
+  ],
+  "dim_customer[Segment]": [
+   "crm_kna1",
+   "kdgrp"
+  ],
+  "dim_customer[Loyalty Tier]": [
+   "crm_loyal",
+   "lvl"
+  ],
+  "dim_customer[Joined On]": [
+   "crm_kna1",
+   "erdat"
+  ],
+  "dim_product[Product Id]": [
+   "erp_mara",
+   "matnr"
+  ],
+  "dim_product[Product Name]": [
+   "erp_mara",
+   "maktx"
+  ],
+  "dim_product[Category Id]": [
+   "erp_mara",
+   "matkl"
+  ],
+  "dim_product[Brand Id]": [
+   "erp_mara",
+   "mvgr1"
+  ],
+  "dim_product[Color]": [
+   "erp_mara",
+   "farbe"
+  ],
+  "dim_product[Size]": [
+   "erp_mara",
+   "groes"
+  ],
+  "dim_product[Weight Kg]": [
+   "erp_mara",
+   "ntgew"
+  ],
+  "dim_product[List Price]": [
+   "erp_mara",
+   "stprs"
+  ],
+  "dim_product[Launch Date]": [
+   "erp_mara",
+   "ersda"
+  ],
+  "dim_product[Is Active]": [
+   "erp_mara",
+   "lvorm"
+  ],
+  "dim_category[category_id]": [
+   "erp_t023",
+   "matkl"
+  ],
+  "dim_category[category_name]": [
+   "erp_t023",
+   "wgbez"
+  ],
+  "dim_category[department]": [
+   "erp_t023",
+   "abtnr"
+  ],
+  "dim_category[division]": [
+   "erp_t023",
+   "spart"
+  ],
+  "dim_brand[brand_id]": [
+   "erp_brand",
+   "mvgr1"
+  ],
+  "dim_brand[brand_name]": [
+   "erp_brand",
+   "bezei"
+  ],
+  "dim_brand[country_of_origin]": [
+   "erp_brand",
+   "herkl"
+  ],
+  "dim_brand[is_own_brand]": [
+   "erp_brand",
+   "eigen"
+  ],
+  "dim_store[Store Id]": [
+   "pos_t001w",
+   "werks"
+  ],
+  "dim_store[Store Name]": [
+   "pos_t001w",
+   "name1"
+  ],
+  "dim_store[Region Id]": [
+   "pos_t001w",
+   "regio"
+  ],
+  "dim_store[Open Date]": [
+   "pos_t001w",
+   "eroed"
+  ],
+  "dim_store[Floor Area]": [
+   "pos_t001w",
+   "verfl"
+  ],
+  "dim_store[Store Type]": [
+   "pos_t001w",
+   "betrp"
+  ],
+  "dim_store[Manager Name]": [
+   "pos_staff",
+   "ename"
+  ],
+  "dim_region[region_id]": [
+   "pos_t005s",
+   "regio"
+  ],
+  "dim_region[region_name]": [
+   "pos_t005s",
+   "bezei"
+  ],
+  "dim_region[country]": [
+   "pos_t005s",
+   "land1"
+  ],
+  "dim_region[sales_director]": [
+   "pos_t005s",
+   "vkdir"
+  ],
+  "dim_employee[Employee Id]": [
+   "hr_pa0001",
+   "pernr"
+  ],
+  "dim_employee[Employee Name]": [
+   "hr_pa0001",
+   "ename"
+  ],
+  "dim_employee[Job Title]": [
+   "hr_pa0001",
+   "plans"
+  ],
+  "dim_employee[Store Id]": [
+   "hr_pa0001",
+   "werks"
+  ],
+  "dim_employee[Hire Date]": [
+   "hr_pa0001",
+   "begda"
+  ],
+  "dim_employee[Salary Band]": [
+   "hr_pa0001",
+   "trfgr"
+  ],
+  "dim_employee[Manager Id]": [
+   "hr_pa0001",
+   "mstbr"
+  ],
+  "dim_supplier[supplier_id]": [
+   "erp_lfa1",
+   "lifnr"
+  ],
+  "dim_supplier[supplier_name]": [
+   "erp_lfa1",
+   "name1"
+  ],
+  "dim_supplier[country]": [
+   "erp_lfa1",
+   "land1"
+  ],
+  "dim_supplier[payment_terms]": [
+   "erp_lfa1",
+   "zterm"
+  ],
+  "dim_supplier[lead_time_days]": [
+   "erp_lfa1",
+   "plifz"
+  ],
+  "dim_supplier[rating]": [
+   "erp_lfm1",
+   "score"
+  ],
+  "dim_campaign[Campaign Id]": [
+   "mkt_cmp",
+   "cid"
+  ],
+  "dim_campaign[Campaign Name]": [
+   "mkt_cmp",
+   "ttl"
+  ],
+  "dim_campaign[Channel Id]": [
+   "mkt_cmp",
+   "chn"
+  ],
+  "dim_campaign[Start Date]": [
+   "mkt_cmp",
+   "dt_from"
+  ],
+  "dim_campaign[End Date]": [
+   "mkt_cmp",
+   "dt_to"
+  ],
+  "dim_campaign[Budget]": [
+   "mkt_cmp",
+   "bdg"
+  ],
+  "dim_channel[channel_id]": [
+   "mkt_chn",
+   "chn"
+  ],
+  "dim_channel[channel_name]": [
+   "mkt_chn",
+   "ttl"
+  ],
+  "dim_channel[channel_group]": [
+   "mkt_chn",
+   "grp"
+  ],
+  "dim_currency[currency_id]": [
+   "fin_tcurt",
+   "waers"
+  ],
+  "dim_currency[currency_name]": [
+   "fin_tcurt",
+   "ltext"
+  ],
+  "dim_currency[symbol]": [
+   "fin_tcurt",
+   "symb"
+  ],
+  "dim_warehouse[warehouse_id]": [
+   "wms_t300",
+   "lgnum"
+  ],
+  "dim_warehouse[warehouse_name]": [
+   "wms_t300",
+   "lnumt"
+  ],
+  "dim_warehouse[region_id]": [
+   "wms_t300",
+   "regio"
+  ],
+  "dim_warehouse[capacity]": [
+   "wms_t300",
+   "kapaz"
+  ],
+  "dim_return_reason[reason_id]": [
+   "pos_rsn",
+   "augru"
+  ],
+  "dim_return_reason[reason_text]": [
+   "pos_rsn",
+   "bezei"
+  ],
+  "dim_return_reason[is_defect]": [
+   "pos_rsn",
+   "defkt"
+  ],
+  "dim_carrier[carrier_id]": [
+   "wms_carr",
+   "tdlnr"
+  ],
+  "dim_carrier[carrier_name]": [
+   "wms_carr",
+   "name1"
+  ],
+  "dim_carrier[service_level]": [
+   "wms_carr",
+   "vsart"
+  ],
+  "fact_sales[Order No]": [
+   "pos_vbap",
+   "vbeln"
+  ],
+  "fact_sales[Line No]": [
+   "pos_vbap",
+   "posnr"
+  ],
+  "fact_sales[Customer Id]": [
+   "pos_vbap",
+   "kunnr"
+  ],
+  "fact_sales[Product Id]": [
+   "pos_vbap",
+   "matnr"
+  ],
+  "fact_sales[Store Id]": [
+   "pos_vbap",
+   "werks"
+  ],
+  "fact_sales[Employee Id]": [
+   "pos_vbap",
+   "pernr"
+  ],
+  "fact_sales[Campaign Id]": [
+   "pos_vbap",
+   "cid"
+  ],
+  "fact_sales[Currency Id]": [
+   "pos_vbap",
+   "waerk"
+  ],
+  "fact_sales[Order Date]": [
+   "pos_vbap",
+   "audat"
+  ],
+  "fact_sales[Quantity]": [
+   "pos_vbap",
+   "kwmeng"
+  ],
+  "fact_sales[Net Amount]": [
+   "pos_vbap",
+   "netwr",
+   "mwsbp"
+  ],
+  "fact_sales[Discount Amount]": [
+   "pos_vbap",
+   "kzwi3"
+  ],
+  "fact_sales[Unit Cost]": [
+   "pos_vbap",
+   "wavwr"
+  ],
+  "fact_sales[Gross Profit]": [
+   "Net Amount",
+   "Unit Cost",
+   "Quantity"
+  ],
+  "fact_sales[Gross Amount]": [
+   "Net Amount",
+   "Discount Amount"
+  ],
+  "fact_returns[Return No]": [
+   "pos_vbrp",
+   "vbeln"
+  ],
+  "fact_returns[Order No]": [
+   "pos_vbrp",
+   "aubel"
+  ],
+  "fact_returns[Product Id]": [
+   "pos_vbrp",
+   "matnr"
+  ],
+  "fact_returns[Store Id]": [
+   "pos_vbrp",
+   "werks"
+  ],
+  "fact_returns[Reason Id]": [
+   "pos_vbrp",
+   "augru"
+  ],
+  "fact_returns[Return Date]": [
+   "pos_vbrp",
+   "fkdat"
+  ],
+  "fact_returns[Return Quantity]": [
+   "pos_vbrp",
+   "fkimg"
+  ],
+  "fact_returns[Refund Amount]": [
+   "pos_vbrp",
+   "netwr",
+   "bonba"
+  ],
+  "fact_returns[Refund per Unit]": [
+   "Refund Amount",
+   "Return Quantity"
+  ],
+  "fact_inventory[product_id]": [
+   "wms_mard",
+   "matnr"
+  ],
+  "fact_inventory[warehouse_id]": [
+   "wms_mard",
+   "lgnum"
+  ],
+  "fact_inventory[snapshot_date]": [
+   "wms_mard",
+   "dlinl"
+  ],
+  "fact_inventory[on_hand]": [
+   "wms_mard",
+   "labst"
+  ],
+  "fact_inventory[reserved]": [
+   "wms_mard",
+   "vmeng"
+  ],
+  "fact_inventory[blocked]": [
+   "wms_mard",
+   "speme"
+  ],
+  "fact_inventory[stock_value]": [
+   "wms_mbew",
+   "salk3"
+  ],
+  "fact_inventory[available]": [
+   "on_hand",
+   "reserved",
+   "blocked"
+  ],
+  "fact_purchases[purchase_no]": [
+   "erp_ekpo",
+   "ebeln"
+  ],
+  "fact_purchases[product_id]": [
+   "erp_ekpo",
+   "matnr"
+  ],
+  "fact_purchases[supplier_id]": [
+   "erp_ekpo",
+   "lifnr"
+  ],
+  "fact_purchases[warehouse_id]": [
+   "erp_ekpo",
+   "lgnum"
+  ],
+  "fact_purchases[order_date]": [
+   "erp_ekpo",
+   "bedat"
+  ],
+  "fact_purchases[receipt_date]": [
+   "erp_ekpo",
+   "eindt"
+  ],
+  "fact_purchases[ordered_quantity]": [
+   "erp_ekpo",
+   "menge"
+  ],
+  "fact_purchases[received_quantity]": [
+   "erp_ekpo",
+   "wemng"
+  ],
+  "fact_purchases[purchase_amount]": [
+   "erp_ekpo",
+   "netwr"
+  ],
+  "fact_purchases[open_quantity]": [
+   "ordered_quantity",
+   "received_quantity"
+  ],
+  "fact_shipments[Shipment No]": [
+   "wms_likp",
+   "vbeln"
+  ],
+  "fact_shipments[Order No]": [
+   "wms_likp",
+   "vgbel"
+  ],
+  "fact_shipments[Carrier Id]": [
+   "wms_likp",
+   "tdlnr"
+  ],
+  "fact_shipments[Warehouse Id]": [
+   "wms_likp",
+   "lgnum"
+  ],
+  "fact_shipments[Shipped Date]": [
+   "wms_likp",
+   "wadat"
+  ],
+  "fact_shipments[Delivered Date]": [
+   "wms_likp",
+   "podat"
+  ],
+  "fact_shipments[Freight Cost]": [
+   "wms_likp",
+   "netwr"
+  ],
+  "fact_shipments[Parcels]": [
+   "wms_likp",
+   "anzpk"
+  ],
+  "fact_shipments[Freight per Parcel]": [
+   "Freight Cost",
+   "Parcels"
+  ],
+  "fact_web_sessions[session_id]": [
+   "web_evt",
+   "sid"
+  ],
+  "fact_web_sessions[customer_id]": [
+   "web_evt",
+   "uid"
+  ],
+  "fact_web_sessions[channel_id]": [
+   "web_evt",
+   "chn"
+  ],
+  "fact_web_sessions[campaign_id]": [
+   "web_evt",
+   "cid"
+  ],
+  "fact_web_sessions[session_date]": [
+   "web_evt",
+   "ts"
+  ],
+  "fact_web_sessions[page_views]": [
+   "web_evt",
+   "pv"
+  ],
+  "fact_web_sessions[duration_seconds]": [
+   "web_evt",
+   "dur"
+  ],
+  "fact_web_sessions[orders]": [
+   "web_evt",
+   "cnv"
+  ],
+  "fact_sales_target[store_id]": [
+   "targets_2026.csv",
+   "st"
+  ],
+  "fact_sales_target[target_month]": [
+   "targets_2026.csv",
+   "per"
+  ],
+  "fact_sales_target[target_revenue]": [
+   "targets_2026.csv",
+   "tgt_rev"
+  ],
+  "fact_sales_target[target_units]": [
+   "targets_2026.csv",
+   "tgt_u"
+  ],
+  "fact_budget[region_id]": [
+   "finance_budget.csv",
+   "cc"
+  ],
+  "fact_budget[account]": [
+   "finance_budget.csv",
+   "acct"
+  ],
+  "fact_budget[budget_month]": [
+   "finance_budget.csv",
+   "mth"
+  ],
+  "fact_budget[budget_amount]": [
+   "finance_budget.csv",
+   "amt"
+  ],
+  "dim_account[account]": [
+   "chart_of_accounts.csv",
+   "acct"
+  ],
+  "dim_account[account_name]": [
+   "chart_of_accounts.csv",
+   "acct_nm"
+  ],
+  "dim_account[account_group]": [
+   "chart_of_accounts.csv",
+   "grp"
+  ]
+ },
+ "descriptions": {
+  "dim_customer[Segment]": "Commercial segment set by the CRM team, reviewed every January.",
+  "dim_store[Floor Area]": "Sales area in square metres, without storage rooms.",
+  "dim_supplier[rating]": "Score from 1 to 5, where 5 is best.",
+  "dim_employee[Salary Band]": "Pay grade. Restricted to HR.",
+  "fact_sales[Unit Cost]": "Cost price at the time of sale, not the current list cost.",
+  "fact_inventory[blocked]": "Units under quality control that cannot be sold.",
+  "fact_shipments[Delivered Date]": "Date of proof of delivery, empty until the carrier confirms.",
+  "_Measures[Net Revenue]": "Revenue after refunds. The figure used in the board report.",
+  "_Measures[Active Products]": "Products that can be ordered today.",
+  "_Measures[Contribution]": "Agreed with Finance in March 2026. Excludes campaign budget."
+ }
+}

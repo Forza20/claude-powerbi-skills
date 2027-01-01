@@ -1,0 +1,35 @@
+table dim_supplier
+
+	column supplier_id
+		dataType: string
+		sourceColumn: supplier_id
+
+	column supplier_name
+		dataType: string
+		sourceColumn: supplier_name
+
+	column country
+		dataType: string
+		sourceColumn: country
+
+	column payment_terms
+		dataType: string
+		sourceColumn: payment_terms
+
+	column lead_time_days
+		dataType: decimal
+		sourceColumn: lead_time_days
+
+	/// Score from 1 to 5, where 5 is best.
+	column rating
+		dataType: string
+		sourceColumn: rating
+
+	partition dim_supplier = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_supplier"]}[Data]
+				in
+				    Data

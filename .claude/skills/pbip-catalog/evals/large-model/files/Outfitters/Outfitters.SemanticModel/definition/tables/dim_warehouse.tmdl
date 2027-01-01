@@ -1,0 +1,26 @@
+table dim_warehouse
+
+	column warehouse_id
+		dataType: string
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		sourceColumn: warehouse_name
+
+	column region_id
+		dataType: string
+		sourceColumn: region_id
+
+	column capacity
+		dataType: decimal
+		sourceColumn: capacity
+
+	partition dim_warehouse = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_warehouse"]}[Data]
+				in
+				    Data

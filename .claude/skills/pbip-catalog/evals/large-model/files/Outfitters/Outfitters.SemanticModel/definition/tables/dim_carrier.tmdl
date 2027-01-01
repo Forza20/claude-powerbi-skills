@@ -1,0 +1,22 @@
+table dim_carrier
+
+	column carrier_id
+		dataType: string
+		sourceColumn: carrier_id
+
+	column carrier_name
+		dataType: string
+		sourceColumn: carrier_name
+
+	column service_level
+		dataType: string
+		sourceColumn: service_level
+
+	partition dim_carrier = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_carrier"]}[Data]
+				in
+				    Data

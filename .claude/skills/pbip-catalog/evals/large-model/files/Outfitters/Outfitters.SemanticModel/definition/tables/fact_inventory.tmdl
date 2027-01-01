@@ -1,0 +1,44 @@
+table fact_inventory
+
+	column product_id
+		dataType: string
+		sourceColumn: product_id
+
+	column warehouse_id
+		dataType: string
+		sourceColumn: warehouse_id
+
+	column snapshot_date
+		dataType: dateTime
+		sourceColumn: snapshot_date
+
+	column on_hand
+		dataType: decimal
+		sourceColumn: on_hand
+
+	column reserved
+		dataType: decimal
+		sourceColumn: reserved
+
+	/// Units under quality control that cannot be sold.
+	column blocked
+		dataType: decimal
+		sourceColumn: blocked
+
+	column stock_value
+		dataType: decimal
+		sourceColumn: stock_value
+
+	column available
+		dataType: decimal
+		sourceColumn: available
+
+	partition fact_inventory = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_inventory"]}[Data],
+				    Available = Table.AddColumn(Data, "available", each [on_hand] - [reserved] - [blocked], type number)
+				in
+				    Available

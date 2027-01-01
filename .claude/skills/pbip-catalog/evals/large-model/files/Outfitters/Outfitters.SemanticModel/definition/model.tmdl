@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+
+ref table dim_customer
+ref table dim_product
+ref table dim_category
+ref table dim_brand
+ref table dim_store
+ref table dim_region
+ref table dim_employee
+ref table dim_supplier
+ref table dim_campaign
+ref table dim_channel
+ref table dim_currency
+ref table dim_warehouse
+ref table dim_return_reason
+ref table dim_carrier
+ref table fact_sales
+ref table fact_returns
+ref table fact_inventory
+ref table fact_purchases
+ref table fact_shipments
+ref table fact_web_sessions
+ref table fact_sales_target
+ref table fact_budget
+ref table dim_account
+ref table dim_date
+ref table _Measures

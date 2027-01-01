@@ -1,0 +1,49 @@
+table fact_shipments
+
+	column 'Shipment No'
+		dataType: string
+		sourceColumn: Shipment No
+
+	column 'Order No'
+		dataType: string
+		sourceColumn: Order No
+
+	column 'Carrier Id'
+		dataType: string
+		sourceColumn: Carrier Id
+
+	column 'Warehouse Id'
+		dataType: string
+		sourceColumn: Warehouse Id
+
+	column 'Shipped Date'
+		dataType: dateTime
+		sourceColumn: Shipped Date
+
+	/// Date of proof of delivery, empty until the carrier confirms.
+	column 'Delivered Date'
+		dataType: dateTime
+		sourceColumn: Delivered Date
+
+	column 'Freight Cost'
+		dataType: decimal
+		sourceColumn: Freight Cost
+
+	column Parcels
+		dataType: decimal
+		sourceColumn: Parcels
+
+	column 'Freight per Parcel'
+		dataType: decimal
+		sourceColumn: Freight per Parcel
+
+	partition fact_shipments = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_shipments"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"shipment_no", "Shipment No"}, {"order_no", "Order No"}, {"carrier_id", "Carrier Id"}, {"warehouse_id", "Warehouse Id"}, {"shipped_date", "Shipped Date"}, {"delivered_date", "Delivered Date"}, {"freight_cost", "Freight Cost"}, {"parcels", "Parcels"}}),
+				    FreightPerParcel = Table.AddColumn(Renamed, "Freight per Parcel", each [Freight Cost] / [Parcels], type number)
+				in
+				    FreightPerParcel

@@ -1,0 +1,22 @@
+table dim_return_reason
+
+	column reason_id
+		dataType: string
+		sourceColumn: reason_id
+
+	column reason_text
+		dataType: string
+		sourceColumn: reason_text
+
+	column is_defect
+		dataType: string
+		sourceColumn: is_defect
+
+	partition dim_return_reason = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_return_reason"]}[Data]
+				in
+				    Data

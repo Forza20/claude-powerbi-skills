@@ -1,0 +1,51 @@
+table fact_purchases
+
+	column purchase_no
+		dataType: string
+		sourceColumn: purchase_no
+
+	column product_id
+		dataType: string
+		sourceColumn: product_id
+
+	column supplier_id
+		dataType: string
+		sourceColumn: supplier_id
+
+	column warehouse_id
+		dataType: string
+		sourceColumn: warehouse_id
+
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+
+	column receipt_date
+		dataType: dateTime
+		sourceColumn: receipt_date
+
+	column ordered_quantity
+		dataType: decimal
+		sourceColumn: ordered_quantity
+
+	column received_quantity
+		dataType: decimal
+		sourceColumn: received_quantity
+
+	column purchase_amount
+		dataType: decimal
+		sourceColumn: purchase_amount
+
+	column open_quantity
+		dataType: decimal
+		sourceColumn: open_quantity
+
+	partition fact_purchases = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_purchases"]}[Data],
+				    OpenQuantity = Table.AddColumn(Data, "open_quantity", each [ordered_quantity] - [received_quantity], type number)
+				in
+				    OpenQuantity
