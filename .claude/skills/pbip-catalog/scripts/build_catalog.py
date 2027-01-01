@@ -260,10 +260,11 @@ def auto_upstream_column(c, table, steps, sql):
             return 'Fixed list in Power Query' if q == table else f'Lookup in fixed list in Power Query ({q})'
         calc = next((e for e in reversed(ev) if e['action'] == 'Calculated'), None)
         if calc:
-            return f"Calculated in Power Query ({calc['query']}): {short(re.sub(r'^each\\s+', '', calc['detail']), 90)}"
-        return f"Genereret i Power Query ({o.get('query', '')})"
+            formula = re.sub(r'^each\s+', '', calc['detail'])
+            return f"Calculated in Power Query ({calc['query']}): {short(formula, 90)}"
+        return f"Generated in Power Query ({o.get('query', '')})"
     if kind == 'join':
-        return f"{o.get('query', '')}[{o.get('column', '')}] via join i Power Query"
+        return f"{o.get('query', '')}[{o.get('column', '')}] via join in Power Query"
     return ''
 
 
@@ -386,6 +387,11 @@ def slots_from_config(cfg):
     return out
 
 
+# parse_pbip.py names the Power Query steps in Danish; build() translates them before they are compared or shown
+STEP_NAMES = {'Samlet (append)': 'Combined (append)', 'Indeks/nøgle': 'Index/key', 'Omdøbt': 'Renamed',
+              'Beregnet': 'Calculated', 'Kopieret': 'Copied', 'Hentet via join': 'Fetched via join',
+              'Opdelt': 'Split', 'Transformeret': 'Transformed', 'Datatype sat': 'Data type set',
+              'Værdier erstattet': 'Values replaced', 'Aggregeret': 'Aggregated'}
 ROLE_DA = {'Y': 'Value', 'Values': 'Value', 'Data': 'Value', 'Category': 'Category', 'Rows': 'Row',
            'Columns': 'Column', 'Tooltips': 'Tooltip', 'Legend': 'Legend', 'Series': 'Series',
            'X': 'Axis', 'Size': 'Size'}
@@ -492,6 +498,8 @@ def build(parsed, slots, prev, ai, pii_reason, sql=None):
     model, report = parsed['model'], parsed['report']
     rels = model['relationships']
     tables = model['tables']
+    for e in (e for t in tables for c in t['columns'] for e in c.get('lineage') or []):
+        e['action'] = STEP_NAMES.get(e['action'], e['action'])
     measure_table = {m['name']: t['name'] for t in tables for m in t['measures']}
     mdeps = {m['name']: m.get('dependencies', {}) for t in tables for m in t['measures']}
 

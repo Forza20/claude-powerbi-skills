@@ -21,7 +21,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 from sql_lineage import SqlLineage            # noqa: E402
-from build_catalog import (build, diff_catalog, looks_english, merge_editable,     # noqa: E402
+from build_catalog import (build, diff_catalog, load_parser, looks_english, merge_editable,  # noqa: E402
                            needs_translation, write_lineage)
 
 SQL = """
@@ -183,6 +183,58 @@ class SlotLineageTests(unittest.TestCase):
         text = self.lineage('')
         self.assertIn('gold.fact.revenue', text)
         self.assertNotIn('silver.', text)
+
+
+class PowerQueryStepTests(unittest.TestCase):
+    """The parser names the Power Query steps in Danish; the catalog must recognise and translate them."""
+
+    TMDL = """table dim_item
+
+\tcolumn item_key
+\t\tdataType: int64
+\t\tsourceColumn: item_key
+
+\tcolumn item
+\t\tdataType: string
+\t\tsourceColumn: item
+
+\tcolumn total
+\t\tdataType: decimal
+\t\tsourceColumn: total
+
+\tpartition dim_item = m
+\t\tmode: import
+\t\tsource =
+\t\t\t\tlet
+\t\t\t\t    Source = Csv.Document(File.Contents("C:\\data\\items.csv")),
+\t\t\t\t    Renamed = Table.RenameColumns(Source, {{"nm", "item"}}),
+\t\t\t\t    Typed = Table.TransformColumnTypes(Renamed, {{"item", type text}}),
+\t\t\t\t    Total = Table.AddColumn(Typed, "total", each [qty] * [price]),
+\t\t\t\t    Keyed = Table.AddIndexColumn(Total, "item_key", 1, 1)
+\t\t\t\tin
+\t\t\t\t    Keyed
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        parser, _ = load_parser()
+        with tempfile.TemporaryDirectory() as d:
+            tables = Path(d) / 'Items.SemanticModel' / 'definition' / 'tables'
+            tables.mkdir(parents=True)
+            (tables / 'dim_item.tmdl').write_text(cls.TMDL, encoding='utf-8')
+            parsed = {'model': parser.parse_model(Path(d)), 'report': {'pages': []}}
+        cat = build(parsed, [], {}, {}, lambda c, t: '')
+        cls.rows = {c['Column']: c for c in cat['columns']}
+
+    def test_calculated_column_shows_its_formula(self):
+        self.assertEqual(self.rows['total']['Upstream source'],
+                         'Calculated in Power Query (dim_item): [qty] * [price]')
+
+    def test_index_column_is_a_surrogate_key(self):
+        self.assertEqual(self.rows['item_key']['Upstream source'], 'Surrogate key generated in Power Query')
+
+    def test_steps_are_in_english_without_the_data_type_step(self):
+        self.assertEqual(self.rows['item']['Power Query steps'], 'dim_item: Renamed (nm → item)')
 
 
 class LanguageTests(unittest.TestCase):
