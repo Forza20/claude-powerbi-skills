@@ -1,0 +1,24 @@
+table dim_store
+
+	column store_id
+		dataType: string
+		sourceColumn: store_id
+
+	column city
+		dataType: string
+		sourceColumn: city
+
+	column manager_email
+		dataType: string
+		sourceColumn: manager_email
+
+	partition dim_store = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\stores.csv"), [Delimiter=",", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"mgr_mail", "manager_email"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"city", type text}})
+				in
+				    Typed

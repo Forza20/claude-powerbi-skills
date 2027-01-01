@@ -1,0 +1,4 @@
+relationship r1
+	fromColumn: fact_orders.customer_id
+	toColumn: dim_customer.customer_id
+

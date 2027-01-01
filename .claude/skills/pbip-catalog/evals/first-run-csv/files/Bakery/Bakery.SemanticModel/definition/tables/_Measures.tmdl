@@ -1,0 +1,24 @@
+table _Measures
+
+	measure Revenue = SUM(fact_sales[revenue])
+		formatString: #,0
+
+	measure Units = SUM(fact_sales[quantity])
+
+	measure 'Average Price' = DIVIDE([Revenue], [Units])
+
+	measure 'Bread Share' = DIVIDE(CALCULATE([Revenue], dim_product[category] = "Bread"), [Revenue])
+		formatString: 0.0%
+
+	column placeholder
+		dataType: string
+		isHidden
+		sourceColumn: placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"placeholder"}, {{""}})
+				in
+				    Source

@@ -1,0 +1,24 @@
+table dim_product
+
+	column product_id
+		dataType: string
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		sourceColumn: category
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\products.csv"), [Delimiter=",", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"sku", "product_id"}, {"prod_nm", "product_name"}, {"grp", "category"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"product_name", type text}})
+				in
+				    Typed

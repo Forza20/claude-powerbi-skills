@@ -1,0 +1,28 @@
+table fact_orders
+
+	column order_id
+		dataType: int64
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: int64
+		sourceColumn: customer_id
+
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+
+	column net_amount
+		dataType: decimal
+		sourceColumn: net_amount
+
+	measure 'Net Sales' = SUM(fact_orders[net_amount])
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "dwh"),
+				    Data = Source{[Schema="gold", Item="fact_orders"]}[Data]
+				in
+				    Data

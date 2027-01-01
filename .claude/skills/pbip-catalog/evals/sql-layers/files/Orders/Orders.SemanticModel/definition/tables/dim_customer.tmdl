@@ -1,0 +1,22 @@
+table dim_customer
+
+	column customer_id
+		dataType: int64
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		sourceColumn: country
+
+	column segment
+		dataType: string
+		sourceColumn: segment
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "dwh"),
+				    Data = Source{[Schema="gold", Item="dim_customer"]}[Data]
+				in
+				    Data

@@ -1,0 +1,15 @@
+{
+  "project": "Orders",
+  "tables": ["fact_orders", "dim_customer"],
+  "columns": ["fact_orders[order_id]", "fact_orders[customer_id]", "fact_orders[order_date]", "fact_orders[net_amount]", "dim_customer[customer_id]", "dim_customer[country]", "dim_customer[segment]"],
+  "measures": ["fact_orders[Net Sales]"],
+  "upstream": {
+    "fact_orders[order_id]": ["bronze.shop_orders", "ordno"],
+    "fact_orders[customer_id]": ["bronze.shop_orders", "custno"],
+    "fact_orders[order_date]": ["bronze.shop_orders", "orddt"],
+    "fact_orders[net_amount]": ["bronze.shop_orders", "amt", "vat", "amount_ex_vat"],
+    "dim_customer[customer_id]": ["bronze.crm_cust", "cid"],
+    "dim_customer[country]": ["bronze.crm_cust", "cntry_cd", "country_name"],
+    "dim_customer[segment]": ["bronze.crm_cust", "rev_band", "revenue_band"]
+  }
+}
