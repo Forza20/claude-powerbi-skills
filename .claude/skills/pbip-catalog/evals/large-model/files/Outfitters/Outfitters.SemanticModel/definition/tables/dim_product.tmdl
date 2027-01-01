@@ -1,0 +1,51 @@
+table dim_product
+
+	column 'Product Id'
+		dataType: string
+		sourceColumn: Product Id
+
+	column 'Product Name'
+		dataType: string
+		sourceColumn: Product Name
+
+	column 'Category Id'
+		dataType: string
+		sourceColumn: Category Id
+
+	column 'Brand Id'
+		dataType: string
+		sourceColumn: Brand Id
+
+	column Color
+		dataType: string
+		sourceColumn: Color
+
+	column Size
+		dataType: string
+		sourceColumn: Size
+
+	column 'Weight Kg'
+		dataType: decimal
+		sourceColumn: Weight Kg
+
+	column 'List Price'
+		dataType: decimal
+		sourceColumn: List Price
+
+	column 'Launch Date'
+		dataType: dateTime
+		sourceColumn: Launch Date
+
+	column 'Is Active'
+		dataType: string
+		sourceColumn: Is Active
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_product"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"product_id", "Product Id"}, {"product_name", "Product Name"}, {"category_id", "Category Id"}, {"brand_id", "Brand Id"}, {"color", "Color"}, {"size", "Size"}, {"weight_kg", "Weight Kg"}, {"list_price", "List Price"}, {"launch_date", "Launch Date"}, {"is_active", "Is Active"}})
+				in
+				    Renamed

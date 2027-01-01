@@ -1,0 +1,42 @@
+table fact_web_sessions
+
+	column session_id
+		dataType: string
+		sourceColumn: session_id
+
+	column customer_id
+		dataType: string
+		sourceColumn: customer_id
+
+	column channel_id
+		dataType: string
+		sourceColumn: channel_id
+
+	column campaign_id
+		dataType: string
+		sourceColumn: campaign_id
+
+	column session_date
+		dataType: dateTime
+		sourceColumn: session_date
+
+	column page_views
+		dataType: decimal
+		sourceColumn: page_views
+
+	column duration_seconds
+		dataType: decimal
+		sourceColumn: duration_seconds
+
+	column orders
+		dataType: decimal
+		sourceColumn: orders
+
+	partition fact_web_sessions = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_web_sessions"]}[Data]
+				in
+				    Data

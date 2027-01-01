@@ -1,0 +1,74 @@
+table fact_sales
+
+	column 'Order No'
+		dataType: string
+		sourceColumn: Order No
+
+	column 'Line No'
+		dataType: decimal
+		sourceColumn: Line No
+
+	column 'Customer Id'
+		dataType: string
+		sourceColumn: Customer Id
+
+	column 'Product Id'
+		dataType: string
+		sourceColumn: Product Id
+
+	column 'Store Id'
+		dataType: string
+		sourceColumn: Store Id
+
+	column 'Employee Id'
+		dataType: string
+		sourceColumn: Employee Id
+
+	column 'Campaign Id'
+		dataType: string
+		sourceColumn: Campaign Id
+
+	column 'Currency Id'
+		dataType: string
+		sourceColumn: Currency Id
+
+	column 'Order Date'
+		dataType: dateTime
+		sourceColumn: Order Date
+
+	column Quantity
+		dataType: decimal
+		sourceColumn: Quantity
+
+	column 'Net Amount'
+		dataType: decimal
+		sourceColumn: Net Amount
+
+	column 'Discount Amount'
+		dataType: decimal
+		sourceColumn: Discount Amount
+
+	/// Cost price at the time of sale, not the current list cost.
+	column 'Unit Cost'
+		dataType: decimal
+		sourceColumn: Unit Cost
+
+	column 'Gross Profit'
+		dataType: decimal
+		sourceColumn: Gross Profit
+
+	column 'Gross Amount'
+		dataType: decimal
+		sourceColumn: Gross Amount
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="fact_sales"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"order_no", "Order No"}, {"line_no", "Line No"}, {"customer_id", "Customer Id"}, {"product_id", "Product Id"}, {"store_id", "Store Id"}, {"employee_id", "Employee Id"}, {"campaign_id", "Campaign Id"}, {"currency_id", "Currency Id"}, {"order_date", "Order Date"}, {"quantity", "Quantity"}, {"net_amount", "Net Amount"}, {"discount_amount", "Discount Amount"}, {"unit_cost", "Unit Cost"}}),
+				    GrossProfit = Table.AddColumn(Renamed, "Gross Profit", each [Net Amount] - [Unit Cost] * [Quantity], type number),
+				    GrossAmount = Table.AddColumn(GrossProfit, "Gross Amount", each [Net Amount] + [Discount Amount], type number)
+				in
+				    GrossAmount

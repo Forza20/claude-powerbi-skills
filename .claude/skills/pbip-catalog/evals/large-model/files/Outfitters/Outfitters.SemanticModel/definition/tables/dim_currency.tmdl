@@ -1,0 +1,22 @@
+table dim_currency
+
+	column currency_id
+		dataType: string
+		sourceColumn: currency_id
+
+	column currency_name
+		dataType: string
+		sourceColumn: currency_name
+
+	column symbol
+		dataType: string
+		sourceColumn: symbol
+
+	partition dim_currency = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_currency"]}[Data]
+				in
+				    Data

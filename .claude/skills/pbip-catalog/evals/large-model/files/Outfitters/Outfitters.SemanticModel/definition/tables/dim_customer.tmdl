@@ -1,0 +1,56 @@
+table dim_customer
+
+	column 'Customer Id'
+		dataType: string
+		sourceColumn: Customer Id
+
+	column 'Customer Name'
+		dataType: string
+		sourceColumn: Customer Name
+
+	column Email
+		dataType: string
+		sourceColumn: Email
+
+	column Phone
+		dataType: string
+		sourceColumn: Phone
+
+	column 'Birth Date'
+		dataType: dateTime
+		sourceColumn: Birth Date
+
+	column Country
+		dataType: string
+		sourceColumn: Country
+
+	column City
+		dataType: string
+		sourceColumn: City
+
+	column 'Postal Code'
+		dataType: string
+		sourceColumn: Postal Code
+
+	/// Commercial segment set by the CRM team, reviewed every January.
+	column Segment
+		dataType: string
+		sourceColumn: Segment
+
+	column 'Loyalty Tier'
+		dataType: string
+		sourceColumn: Loyalty Tier
+
+	column 'Joined On'
+		dataType: dateTime
+		sourceColumn: Joined On
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_customer"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"customer_id", "Customer Id"}, {"customer_name", "Customer Name"}, {"email", "Email"}, {"phone", "Phone"}, {"birth_date", "Birth Date"}, {"country", "Country"}, {"city", "City"}, {"postal_code", "Postal Code"}, {"segment", "Segment"}, {"loyalty_tier", "Loyalty Tier"}, {"joined_on", "Joined On"}})
+				in
+				    Renamed

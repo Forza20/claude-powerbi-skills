@@ -1,0 +1,27 @@
+table fact_budget
+
+	column region_id
+		dataType: string
+		sourceColumn: region_id
+
+	column account
+		dataType: string
+		sourceColumn: account
+
+	column budget_month
+		dataType: string
+		sourceColumn: budget_month
+
+	column budget_amount
+		dataType: string
+		sourceColumn: budget_amount
+
+	partition fact_budget = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\finance_budget.csv"), [Delimiter=";", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"cc", "region_id"}, {"acct", "account"}, {"mth", "budget_month"}, {"amt", "budget_amount"}})
+				in
+				    Renamed

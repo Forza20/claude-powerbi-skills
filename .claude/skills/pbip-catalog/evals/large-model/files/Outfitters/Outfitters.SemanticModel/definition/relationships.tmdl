@@ -1,0 +1,100 @@
+relationship r1
+	fromColumn: fact_sales.'Customer Id'
+	toColumn: dim_customer.'Customer Id'
+
+relationship r2
+	fromColumn: fact_sales.'Product Id'
+	toColumn: dim_product.'Product Id'
+
+relationship r3
+	fromColumn: fact_sales.'Store Id'
+	toColumn: dim_store.'Store Id'
+
+relationship r4
+	fromColumn: fact_sales.'Employee Id'
+	toColumn: dim_employee.'Employee Id'
+
+relationship r5
+	fromColumn: fact_sales.'Campaign Id'
+	toColumn: dim_campaign.'Campaign Id'
+
+relationship r6
+	fromColumn: fact_sales.'Currency Id'
+	toColumn: dim_currency.currency_id
+
+relationship r7
+	fromColumn: fact_returns.'Product Id'
+	toColumn: dim_product.'Product Id'
+
+relationship r8
+	fromColumn: fact_returns.'Store Id'
+	toColumn: dim_store.'Store Id'
+
+relationship r9
+	fromColumn: fact_returns.'Reason Id'
+	toColumn: dim_return_reason.reason_id
+
+relationship r10
+	fromColumn: fact_inventory.product_id
+	toColumn: dim_product.'Product Id'
+
+relationship r11
+	fromColumn: fact_inventory.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship r12
+	fromColumn: fact_purchases.product_id
+	toColumn: dim_product.'Product Id'
+
+relationship r13
+	fromColumn: fact_purchases.supplier_id
+	toColumn: dim_supplier.supplier_id
+
+relationship r14
+	fromColumn: fact_purchases.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship r15
+	fromColumn: fact_shipments.'Carrier Id'
+	toColumn: dim_carrier.carrier_id
+
+relationship r16
+	fromColumn: fact_shipments.'Warehouse Id'
+	toColumn: dim_warehouse.warehouse_id
+
+relationship r17
+	fromColumn: fact_web_sessions.customer_id
+	toColumn: dim_customer.'Customer Id'
+
+relationship r18
+	fromColumn: fact_web_sessions.channel_id
+	toColumn: dim_channel.channel_id
+
+relationship r19
+	fromColumn: dim_product.'Category Id'
+	toColumn: dim_category.category_id
+
+relationship r20
+	fromColumn: dim_product.'Brand Id'
+	toColumn: dim_brand.brand_id
+
+relationship r21
+	fromColumn: dim_store.'Region Id'
+	toColumn: dim_region.region_id
+
+relationship r22
+	fromColumn: dim_campaign.'Channel Id'
+	toColumn: dim_channel.channel_id
+
+relationship r23
+	fromColumn: fact_sales_target.store_id
+	toColumn: dim_store.'Store Id'
+
+relationship r24
+	fromColumn: fact_budget.region_id
+	toColumn: dim_region.region_id
+
+relationship r25
+	fromColumn: fact_budget.account
+	toColumn: dim_account.account
+

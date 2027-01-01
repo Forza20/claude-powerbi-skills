@@ -1,0 +1,40 @@
+table dim_store
+
+	column 'Store Id'
+		dataType: string
+		sourceColumn: Store Id
+
+	column 'Store Name'
+		dataType: string
+		sourceColumn: Store Name
+
+	column 'Region Id'
+		dataType: string
+		sourceColumn: Region Id
+
+	column 'Open Date'
+		dataType: dateTime
+		sourceColumn: Open Date
+
+	/// Sales area in square metres, without storage rooms.
+	column 'Floor Area'
+		dataType: decimal
+		sourceColumn: Floor Area
+
+	column 'Store Type'
+		dataType: string
+		sourceColumn: Store Type
+
+	column 'Manager Name'
+		dataType: string
+		sourceColumn: Manager Name
+
+	partition dim_store = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_store"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"store_id", "Store Id"}, {"store_name", "Store Name"}, {"region_id", "Region Id"}, {"open_date", "Open Date"}, {"floor_area", "Floor Area"}, {"store_type", "Store Type"}, {"manager_name", "Manager Name"}})
+				in
+				    Renamed

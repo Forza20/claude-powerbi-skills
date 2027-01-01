@@ -1,0 +1,24 @@
+table dim_date
+
+	column date
+		dataType: dateTime
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		sourceColumn: year
+
+	column month_no
+		dataType: int64
+		sourceColumn: month_no
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Days = List.Dates(#date(2024, 1, 1), 1096, #duration(1, 0, 0, 0)),
+				    Dates = Table.FromList(Days, Splitter.SplitByNothing(), {"date"}),
+				    Year = Table.AddColumn(Dates, "year", each Date.Year([date]), Int64.Type),
+				    Month = Table.AddColumn(Year, "month_no", each Date.Month([date]), Int64.Type)
+				in
+				    Month

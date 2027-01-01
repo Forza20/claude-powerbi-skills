@@ -1,0 +1,27 @@
+table fact_sales_target
+
+	column store_id
+		dataType: string
+		sourceColumn: store_id
+
+	column target_month
+		dataType: string
+		sourceColumn: target_month
+
+	column target_revenue
+		dataType: string
+		sourceColumn: target_revenue
+
+	column target_units
+		dataType: string
+		sourceColumn: target_units
+
+	partition fact_sales_target = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\targets_2026.csv"), [Delimiter=";", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"st", "store_id"}, {"per", "target_month"}, {"tgt_rev", "target_revenue"}, {"tgt_u", "target_units"}})
+				in
+				    Renamed

@@ -1,0 +1,85 @@
+table _Measures
+
+	measure Revenue = SUM(fact_sales[Net Amount])
+
+	measure 'Gross Revenue' = SUM(fact_sales[Gross Amount])
+
+	measure 'Units Sold' = SUM(fact_sales[Quantity])
+
+	measure Orders = DISTINCTCOUNT(fact_sales[Order No])
+
+	measure Customers = DISTINCTCOUNT(fact_sales[Customer Id])
+
+	measure Profit = SUM(fact_sales[Gross Profit])
+
+	measure Discount = SUM(fact_sales[Discount Amount])
+
+	measure Refunds = SUM(fact_returns[Refund Amount])
+
+	measure 'Units Returned' = SUM(fact_returns[Return Quantity])
+
+	measure 'Stock Value' = CALCULATE(SUM(fact_inventory[stock_value]), LASTDATE(dim_date[date]))
+
+	measure 'Stock Available' = CALCULATE(SUM(fact_inventory[available]), LASTDATE(dim_date[date]))
+
+	measure Purchases = SUM(fact_purchases[purchase_amount])
+
+	measure 'Open Purchase Units' = SUM(fact_purchases[open_quantity])
+
+	measure Freight = SUM(fact_shipments[Freight Cost])
+
+	measure 'Parcels Shipped' = SUM(fact_shipments[Parcels])
+
+	measure Sessions = DISTINCTCOUNT(fact_web_sessions[session_id])
+
+	measure 'Web Orders' = SUM(fact_web_sessions[orders])
+
+	measure 'Target Revenue' = SUM(fact_sales_target[target_revenue])
+
+	measure 'Target Units' = SUM(fact_sales_target[target_units])
+
+	measure Budget = SUM(fact_budget[budget_amount])
+
+	/// Revenue after refunds. The figure used in the board report.
+	measure 'Net Revenue' = [Revenue] - [Refunds]
+
+	measure 'Margin %' = DIVIDE([Profit], [Revenue])
+
+	measure 'Discount %' = DIVIDE([Discount], [Gross Revenue])
+
+	measure 'Return Rate' = DIVIDE([Units Returned], [Units Sold])
+
+	measure 'Average Order Value' = DIVIDE([Revenue], [Orders])
+
+	measure 'Revenue per Customer' = DIVIDE([Revenue], [Customers])
+
+	measure 'Revenue vs Target' = [Revenue] - [Target Revenue]
+
+	measure 'Revenue vs Target %' = DIVIDE([Revenue vs Target], [Target Revenue])
+
+	measure 'Conversion Rate' = DIVIDE([Web Orders], [Sessions])
+
+	measure 'Freight %' = DIVIDE([Freight], [Net Revenue])
+
+	measure 'Revenue LY' = CALCULATE([Revenue], DATEADD(dim_date[date], -1, YEAR))
+
+	measure 'Revenue Growth %' = DIVIDE([Revenue] - [Revenue LY], [Revenue LY])
+
+	measure 'Revenue YTD' = TOTALYTD([Revenue], dim_date[date])
+
+	measure 'Own Brand Revenue' = CALCULATE([Revenue], dim_brand[is_own_brand] = "Yes")
+
+	measure 'Own Brand Share' = DIVIDE([Own Brand Revenue], [Revenue])
+
+	measure 'Defect Refunds' = CALCULATE([Refunds], dim_return_reason[is_defect] = "Yes")
+
+	measure 'Stock Cover Days' = DIVIDE([Stock Available], DIVIDE([Units Sold], 30))
+
+	/// Products that can be ordered today.
+	measure 'Active Products' = CALCULATE(COUNTROWS(dim_product), dim_product[Is Active] = "Yes")
+
+	measure 'Revenue per m2' = DIVIDE([Revenue], SUM(dim_store[Floor Area]))
+
+	/// Agreed with Finance in March 2026. Excludes campaign budget.
+	measure Contribution = [Profit] - [Freight] - [Refunds]
+

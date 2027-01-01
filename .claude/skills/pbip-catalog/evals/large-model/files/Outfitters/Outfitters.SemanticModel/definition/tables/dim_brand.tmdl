@@ -1,0 +1,26 @@
+table dim_brand
+
+	column brand_id
+		dataType: string
+		sourceColumn: brand_id
+
+	column brand_name
+		dataType: string
+		sourceColumn: brand_name
+
+	column country_of_origin
+		dataType: string
+		sourceColumn: country_of_origin
+
+	column is_own_brand
+		dataType: string
+		sourceColumn: is_own_brand
+
+	partition dim_brand = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema="gold", Item="dim_brand"]}[Data]
+				in
+				    Data
