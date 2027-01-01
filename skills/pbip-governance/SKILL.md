@@ -58,7 +58,7 @@ such as `→` and `æ`.
 
 Default to offering three options:
 1. **Quick summary** — inline markdown summary in chat (for small models)
-2. **Handover Markdown file** — single `.md` saved to `/mnt/user-data/outputs/`
+2. **Handover Markdown file** — single `.md` saved in the project's `docs/` folder, or in `/mnt/user-data/outputs/` when that folder exists
 3. **Azure DevOps wiki bundle** — zip with folder structure, `.order` files, Mermaid diagrams
 
 For option 3, run `scripts/generate_azdo_wiki.py` which builds the bundle.
@@ -157,12 +157,12 @@ The file `assets/pbip-inspector.html` is a self-contained browser-based version 
 - The user wants to run the analysis offline without Claude
 - Code execution is unavailable
 
-To present it, copy to `/mnt/user-data/outputs/` and use `present_files`. It runs entirely in-browser with no server or uploads.
+To present it, send the file with the session's file tool (such as `SendUserFile` or `present_files`), or give its path. It runs entirely in-browser with no server or uploads.
 
 ## Limitations (be upfront about these)
 
 - **PBIX binary files are not supported** — direct user to save as PBIP first
-- **DAX dependency graph** — the parser now emits direct dependencies per measure (`dependencies`); transitive closure and dashboard tagging live in the `pbip-catalog` skill
+- **DAX dependency graph** — the parser emits direct dependencies per measure (`dependencies`); transitive closure and dashboard tagging live in the `pbip-catalog` skill
 - **Column lineage through Power Query** — `column.lineage` / `column.origin` follow renames, joins (also to local steps), added columns, split columns, unpivots and navigation via regex; `Table.Combine` follows the first input only and custom functions are not expanded
 - **VertiPaq stats** — kolumne-kardinalitet og størrelse kræver Analysis Services-adgang, ikke tilgængelig fra filsystem alene
 - **Very complex M expressions** — source detection uses regex, not a full M parser; obscure source functions may show as "Other"
