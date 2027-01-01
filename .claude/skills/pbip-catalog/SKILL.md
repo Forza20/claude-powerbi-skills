@@ -114,7 +114,7 @@ itself (repo layout, `.claude/skills/`, `~/.claude/skills/`, `/mnt/skills/user/`
    - Ask with AskUserQuestion whether the diff may be written. Ask the user to close the project in Power BI
      Desktop first (otherwise Desktop may overwrite the files).
    - On yes: run again with `--apply`, then run `build_catalog.py` again, so the catalog shows the
-     descriptions as written to the model. Then run the final check again, line 5 included.
+     descriptions as written to the model. Then run the final check again, line 6 included.
 
 6. **dbdocs.io (optional – only on explicit request).** Publishes a hosted page with an ER diagram and a
    searchable catalog from `model.dbml`:
@@ -135,7 +135,13 @@ Not after a `--missing-only` run. Measure every line and report it as passed or 
 2. 0 key fields have status Missing. Every other Missing field is listed.
 3. Every edit in the previous `catalog.xlsx` is still there (N of N).
 4. Every requested file exists and opens.
-5. After write-back: the diff holds only `///` lines, and the number of fields changed = the Approved rows
+5. `upstream.untraced` in the script's summary is 0. It counts columns whose table reads a database or file,
+   but whose trace does not end there. `filled` only says that the cell has text, so never report it as traced.
+   For each untraced column, follow it by hand in the Power Query and SQL files and write the source in
+   Upstream source. List the ones you could not find. If a script is the cause, tell the user what is wrong, but
+   do not change the scripts of any skill during a catalog run. The check does not prove that a source it
+   accepts is the right one.
+6. After write-back: the diff holds only `///` lines, and the number of fields changed = the Approved rows
    whose text differs from the model.
 
 ## Fixed rules

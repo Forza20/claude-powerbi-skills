@@ -51,3 +51,6 @@ Claude Sonnet 5.5, three runs per arm, 410 checks per run. The case and the key 
 - The one check missed without the skill is a row for the measure table itself.
 - The parser error was found while building this case, so the last row shows that the fix works. It is not independent
   evidence that the skill is more accurate. The gain measured here is time and cost, not correctness.
+
+The skill now reports columns without a real source (`upstream.untraced`). With that check and the faulty parser from
+before PR #21 put back, Claude found the 128 wrong sources, repaired them and scored 410/410 in four of four runs.
