@@ -1,0 +1,17 @@
+{
+  "project": "Bakery",
+  "tables": ["fact_sales", "dim_product", "dim_store", "_Measures"],
+  "columns": ["fact_sales[product_id]", "fact_sales[store_id]", "fact_sales[sale_date]", "fact_sales[quantity]", "fact_sales[unit_price]", "fact_sales[revenue]", "fact_sales[discount_amount]", "dim_product[product_id]", "dim_product[product_name]", "dim_product[category]", "dim_store[store_id]", "dim_store[city]", "dim_store[manager_email]"],
+  "optional_columns": ["_Measures[placeholder]"],
+  "measures": ["_Measures[Revenue]", "_Measures[Units]", "_Measures[Revenue per Store]", "_Measures[Bread Share]"],
+  "described": ["fact_sales[discount_amount]", "_Measures[Revenue per Store]"],
+  "kept": {
+    "_Measures[Units]": {"Description": "Loaves, buns and cakes sold. Agreed with the store managers.", "Owner": "Sales Ops", "Status": "Approved"},
+    "dim_store[city]": {"Description": "City on the lease contract, not the delivery address.", "Status": "Edited"},
+    "dim_product[category]": {"Description": "Category from the 2026 product review.", "Owner": "Product team", "Status": "Edited"},
+    "fact_sales[store_id]": {"Upstream source": "Till system export, store number field"}
+  },
+  "removed_text": "Kept for the board report until summer.",
+  "row_contains": {"_Measures[Revenue]": "discount_amount"},
+  "reply_mentions": ["Average Price", "Revenue per Store", "discount_amount"]
+}

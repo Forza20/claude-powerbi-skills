@@ -1,0 +1,37 @@
+table fact_sales
+
+	column product_id
+		dataType: string
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		sourceColumn: store_id
+
+	column sale_date
+		dataType: dateTime
+		sourceColumn: sale_date
+
+	column quantity
+		dataType: int64
+		sourceColumn: quantity
+
+	column unit_price
+		dataType: decimal
+		sourceColumn: unit_price
+
+	column revenue
+		dataType: decimal
+		sourceColumn: revenue
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\data\sales_lines.csv"), [Delimiter=",", Encoding=65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Renamed = Table.RenameColumns(Headers, {{"sku", "product_id"}, {"qty", "quantity"}, {"ts", "sale_date"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"quantity", Int64.Type}, {"unit_price", type number}, {"sale_date", type date}}),
+				    Revenue = Table.AddColumn(Typed, "revenue", each [quantity] * [unit_price], type number)
+				in
+				    Revenue

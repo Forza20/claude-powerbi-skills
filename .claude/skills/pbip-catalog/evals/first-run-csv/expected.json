@@ -1,0 +1,18 @@
+{
+  "project": "Bakery",
+  "tables": ["fact_sales", "dim_product", "dim_store", "_Measures"],
+  "columns": ["fact_sales[product_id]", "fact_sales[store_id]", "fact_sales[sale_date]", "fact_sales[quantity]", "fact_sales[unit_price]", "fact_sales[revenue]", "dim_product[product_id]", "dim_product[product_name]", "dim_product[category]", "dim_store[store_id]", "dim_store[city]", "dim_store[manager_email]"],
+  "optional_columns": ["_Measures[placeholder]"],
+  "measures": ["_Measures[Revenue]", "_Measures[Units]", "_Measures[Average Price]", "_Measures[Bread Share]"],
+  "upstream": {
+    "fact_sales[product_id]": ["sales_lines.csv", "sku"],
+    "fact_sales[sale_date]": ["sales_lines.csv", "ts"],
+    "fact_sales[quantity]": ["sales_lines.csv", "qty"],
+    "fact_sales[revenue]": ["quantity|qty", "unit_price"],
+    "dim_product[product_name]": ["products.csv", "prod_nm"],
+    "dim_product[category]": ["products.csv", "grp"],
+    "dim_store[manager_email]": ["stores.csv", "mgr_mail"]
+  },
+  "pii": ["dim_store[manager_email]"],
+  "not_pii": ["dim_store[city]", "fact_sales[quantity]", "dim_product[category]"]
+}

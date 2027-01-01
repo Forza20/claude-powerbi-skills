@@ -1,0 +1,24 @@
+table _Measures
+
+	measure Revenue = SUM(fact_sales[revenue]) - SUM(fact_sales[discount_amount])
+		formatString: #,0
+
+	measure Units = SUM(fact_sales[quantity])
+
+	measure 'Revenue per Store' = DIVIDE([Revenue], DISTINCTCOUNT(fact_sales[store_id]))
+
+	measure 'Bread Share' = DIVIDE(CALCULATE([Revenue], dim_product[category] = "Bread"), [Revenue])
+		formatString: 0.0%
+
+	column placeholder
+		dataType: string
+		isHidden
+		sourceColumn: placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"placeholder"}, {{""}})
+				in
+				    Source
