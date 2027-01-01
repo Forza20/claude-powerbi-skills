@@ -686,6 +686,9 @@ def trace_m_column(query, column, queries, depth=0):
             first = _m_first_table_arg(args[0])
             if re.match(r'^(#"(?:[^"]|"")*"|[^\W\d][\w.]*)$', first):
                 prev = _m_ident(first)
+                # a parameter (server, file path) is an argument, not the table the step works on
+                if prev not in steps and queries.get(prev, {}).get('kind') == 'parameter':
+                    prev = None
             elif _m_navigation(first)[0]:
                 e = first
         if fn == 'Table.Combine' and args:

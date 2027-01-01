@@ -237,6 +237,41 @@ class PowerQueryStepTests(unittest.TestCase):
         self.assertEqual(self.rows['item']['Power Query steps'], 'dim_item: Renamed (nm → item)')
 
 
+class SourceParameterTests(unittest.TestCase):
+    """A server name in a Power Query parameter is not the query the column comes from."""
+
+    TABLE = """table dim_item
+
+\tcolumn item
+\t\tdataType: string
+\t\tsourceColumn: item
+
+\tpartition dim_item = m
+\t\tmode: import
+\t\tsource =
+\t\t\t\tlet
+\t\t\t\t    Source = PostgreSQL.Database(Server, Database),
+\t\t\t\t    Data = Source{[Schema="gold", Item="dim_item"]}[Data]
+\t\t\t\tin
+\t\t\t\t    Data
+"""
+    PARAMETERS = """expression Server = "localhost" meta [IsParameterQuery=true, Type="Text"]
+
+expression Database = "shop" meta [IsParameterQuery=true, Type="Text"]
+"""
+
+    def test_column_is_traced_past_the_parameter_to_the_table(self):
+        parser, _ = load_parser()
+        with tempfile.TemporaryDirectory() as d:
+            definition = Path(d) / 'Items.SemanticModel' / 'definition'
+            (definition / 'tables').mkdir(parents=True)
+            (definition / 'tables' / 'dim_item.tmdl').write_text(self.TABLE, encoding='utf-8')
+            (definition / 'expressions.tmdl').write_text(self.PARAMETERS, encoding='utf-8')
+            origin = parser.parse_model(Path(d))['tables'][0]['columns'][0]['origin']
+        self.assertEqual((origin['kind'], origin['object'], origin['column'], origin['source']['kind']),
+                         ('source', 'gold.dim_item', 'item', 'PostgreSQL'))
+
+
 class LanguageTests(unittest.TestCase):
     def test_english(self):
         for t in ['Revenue on paid invoice lines.', 'All measures. The column is a hidden placeholder.',
